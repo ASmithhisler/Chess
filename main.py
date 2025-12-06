@@ -46,6 +46,11 @@ def set_up_board(board, size):
                         board[r][c] = "p"
 
 
+def invalid():
+    print("Invalid move!")
+    return False
+
+
 board = []
 size = 8
 set_up_board(board, size)
@@ -56,10 +61,23 @@ for r in range(size, 0, -1):
 
 letters = ["a", "b", "c", "d", "e", "f", "g", "h"]
 
+show_board = True
 game_is_on = True
 while game_is_on:
     # Gets a move from the player, which must be in algebraic notation.
-    move = input("White to move. ")
+    show_board = True
+    move = input("White to move: ").lower()
+    print()
+
+    if move[0] not in letters:
+        show_board = invalid()
+        move = "Invalid"
+
+    try:
+        int(move[1])
+    except ValueError:
+        show_board = invalid()
+        move = "Invalid"
 
     # Converts a letter into a number for pawns
     count = -1
@@ -70,11 +88,38 @@ while game_is_on:
             end_rank = int(move[1]) - 1
 
     # Moves a pawn.
-    for r in range(size):
-        if board[r][file] == "P":
-            board[r][file] = "X"
-            board[end_rank][file] = "P"
+    if move != "Invalid":
+        for r in range(size):
+            if board[r][file] == "P":
+                if r == 1:
+                    if r + 2 == end_rank or r + 1 == end_rank:
+                        if board[end_rank][file] == "X":
+                            board[r][file] = "X"
+                            board[end_rank][file] = "P"
+                        else:
+                            show_board = invalid()
+                    else:
+                        show_board = invalid()
+                elif r + 1 == end_rank:
+                    if board[end_rank][file] == "X":
+                        board[r][file] = "X"
+                        if end_rank == 7:
+                            try:
+                                promo = move[3].upper()
+                            except IndexError:
+                                promo = input("What do you want to promote to? (Q, R, B, or N): ").upper()
+                            finally:
+                                if promo == "Q" or promo == "R" or promo == "B" or promo == "N":
+                                    board[end_rank][file] = promo
+                        else:
+                            board[end_rank][file] = "P"
+                    else:
+                        show_board = invalid()
+                else:
+                    show_board = invalid()
+                break
 
     # Displays the board.
-    for r in range(size, 0, -1):
-        print(board[r - 1])
+    if show_board:
+        for r in range(size, 0, -1):
+            print(board[r - 1])
