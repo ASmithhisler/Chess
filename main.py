@@ -46,6 +46,12 @@ def set_up_board(board, size):
                         board[r][c] = "p"
 
 
+def show_board(board, size):
+    for r in range(size, 0, -1):
+        print(f"[{r}] {board[r - 1]}")
+    print("[+]  [a]  [b]  [c]  [d]  [e]  [f]  [g]  [h] ")
+
+
 def invalid():
     print("Invalid move!")
     return False
@@ -56,27 +62,26 @@ size = 8
 set_up_board(board, size)
 
 # Displays the board.
-for r in range(size, 0, -1):
-    print(board[r - 1])
+show_board(board, size)
 
 letters = ["a", "b", "c", "d", "e", "f", "g", "h"]
 
-show_board = True
+can_show_board = True
 game_is_on = True
 while game_is_on:
     # Gets a move from the player, which must be in algebraic notation.
-    show_board = True
+    can_show_board = True
     move = input("White to move: ").lower()
     print()
 
     if move[0] not in letters:
-        show_board = invalid()
+        can_show_board = invalid()
         move = "Invalid"
 
     try:
         int(move[1])
     except ValueError:
-        show_board = invalid()
+        can_show_board = invalid()
         move = "Invalid"
 
     # Converts a letter into a number for pawns
@@ -97,9 +102,9 @@ while game_is_on:
                             board[r][file] = "X"
                             board[end_rank][file] = "P"
                         else:
-                            show_board = invalid()
+                            can_show_board = invalid()
                     else:
-                        show_board = invalid()
+                        can_show_board = invalid()
                 elif r + 1 == end_rank:
                     if board[end_rank][file] == "X":
                         board[r][file] = "X"
@@ -114,12 +119,11 @@ while game_is_on:
                         else:
                             board[end_rank][file] = "P"
                     else:
-                        show_board = invalid()
+                        can_show_board = invalid()
                 else:
-                    show_board = invalid()
+                    can_show_board = invalid()
                 break
 
     # Displays the board.
-    if show_board:
-        for r in range(size, 0, -1):
-            print(board[r - 1])
+    if can_show_board:
+        show_board(board, size, letters)
