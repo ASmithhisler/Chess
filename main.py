@@ -1,4 +1,3 @@
-from curses import start_color
 
 
 def set_up_board(board, size):
@@ -53,6 +52,53 @@ def show_board(board, size):
     print("[+]  [a]  [b]  [c]  [d]  [e]  [f]  [g]  [h] ")
 
 
+def move_piece(board, rank, end_rank, start_file, promo):
+    if rank == 1:
+        if rank + 2 == end_rank or rank + 1 == end_rank:
+            if board[end_rank][start_file] == "X":
+                board[rank][start_file] = "X"
+                board[end_rank][start_file] = "P"
+                return True
+            else:
+                return False
+        else:
+            return False
+    elif rank + 1 == end_rank:
+        if board[end_rank][start_file] == "X":
+            board[rank][start_file] = "X"
+            if end_rank == 7:
+                promote(promo, end_rank, start_file)
+            else:
+                board[end_rank][start_file] = "P"
+            return True
+        else:
+            return False
+    else:
+        return False
+
+
+def capture(board, rank, end_rank, start_file, end_file, promo):
+    if rank + 1 == end_rank:
+        for c in range(size):
+            if c + 1 == end_file or c - 1 == end_file:
+                if board[end_rank][end_file] != "X":
+                    if (board[end_rank][end_file] != "P" and
+                            board[end_rank][end_file] != "R" and
+                            board[end_rank][end_file] != "B" and
+                            board[end_rank][end_file] != "N" and
+                            board[end_rank][end_file] != "Q" and
+                            board[end_rank][end_file] != "K"):
+                        board[rank][start_file] = "X"
+                        if end_rank == 7:
+                            promote(promo, end_rank, end_file)
+                        else:
+                            board[end_rank][end_file] = "P"
+                        return True
+        return False
+    else:
+        return False
+
+
 def promote(piece, end_rank, end_file):
     if piece is None:
         promo = input("What do you want to promote to? (Q, R, B, or N): ").upper()
@@ -81,9 +127,11 @@ game_is_on = True
 while game_is_on:
     value_error = False
     can_show_board = True
-    capture = False
-    valid_capt = False
+    captured = False
+    valid = True
     promotion = False
+
+    promo = None
 
     # Gets a move from the player, which must be in algebraic notation.
     move = input("White to move: ").lower()
@@ -95,12 +143,12 @@ while game_is_on:
         value_error = True
 
     if len(move) > 2:
-        if move[1] == "x":
+        if move[1] == "x" and len(move) > 4:
             if move[4] == "=":
                 promo = move[5].upper()
             else:
                 promo = move[4].upper()
-        else:
+        elif move[1] != "x":
             if move[2] == "=":
                 promo = move[3].upper()
             else:
@@ -111,7 +159,7 @@ while game_is_on:
 
     if move[1] == "x":
         if len(move) == 4 or promotion:
-            capture = True
+            captured = True
     elif not promotion:
         if len(move) > 2 or move[0] not in letters or value_error:
             can_show_board = invalid()
@@ -123,56 +171,29 @@ while game_is_on:
         count += 1
         if letter == move[0]:
             start_file = count
-            if not capture:
+            if not captured:
                 end_rank = int(move[1]) - 1
-        if capture:
+        if captured:
             if letter == move[2]:
                 end_file = count
                 end_rank = int(move[3]) - 1
 
-    # Moves a pawn.
+    # Pawns
     if move != "Invalid":
         for r in range(size):
             if board[r][start_file] == "P":
-                if capture:
-                    if r + 1 == end_rank:
-                        for c in range(size):
-                            if c + 1 == end_file or c - 1 == end_file:
-                                if board[end_rank][end_file] != "X":
-                                    board[r][start_file] = "X"
-                                    if end_rank == 7:
-                                        promote(promo, end_rank, end_file)
-                                    else:
-                                        board[end_rank][end_file] = "P"
-                                    valid_capt = True
-                                else:
-                                    can_show_board = invalid()
-                                break
-                            elif c == 7:
-                                can_show_board = invalid()
-                                break
-                elif r == 1:
-                    if r + 2 == end_rank or r + 1 == end_rank:
-                        if board[end_rank][start_file] == "X":
-                            board[r][start_file] = "X"
-                            board[end_rank][start_file] = "P"
-                    else:
-                        can_show_board = invalid()
+                if captured:
+                    valid = capture(board, r, end_rank, start_file, end_file, promo)
                     break
-                elif r + 1 == end_rank:
-                    if board[end_rank][start_file] == "X":
-                        board[r][start_file] = "X"
-                        if end_rank == 7:
-                            promote(promo, end_rank, start_file)
-                        else:
-                            board[end_rank][start_file] = "P"
-                    else:
-                        can_show_board = invalid()
+                else:
+                    valid = move_piece(board, r, end_rank, start_file, promo)
                     break
-            elif valid_capt:
-                break
             elif r == 7:
                 can_show_board = invalid()
+
+    # Checks for illegal moves.
+    if not valid:
+        can_show_board = invalid()
 
     # Displays the board.
     if can_show_board:
