@@ -16,8 +16,8 @@ def set_up_board(board, size):
                     if c == 0 or c == 7:
                         if r == 0:
                             board[r][c] = "R"
-                        # if r == 7:
-                        #     board[r][c] = "r"
+                        if r == 7:
+                            board[r][c] = "r"
                     if c == 1 or c == 6:
                         if r == 0:
                             board[r][c] = "N"
@@ -42,8 +42,8 @@ def set_up_board(board, size):
                 for c in range(size):
                     if r == 1:
                         board[r][c] = "P"
-                    # if r == 6:
-                    #     board[r][c] = "p"
+                    if r == 6:
+                        board[r][c] = "p"
 
 
 def show_board(board, size):
@@ -52,7 +52,8 @@ def show_board(board, size):
     print("[+]  [a]  [b]  [c]  [d]  [e]  [f]  [g]  [h] ")
 
 
-def move_piece(board, rank, end_rank, start_file, promo):
+def move_piece(rank, end_rank, start_file, promo):
+    global board
     if rank == 1:
         if rank + 2 == end_rank or rank + 1 == end_rank:
             if board[end_rank][start_file] == "X":
@@ -77,23 +78,22 @@ def move_piece(board, rank, end_rank, start_file, promo):
         return False
 
 
-def capture(board, rank, end_rank, start_file, end_file, promo):
+def capture(rank, end_rank, start_file, end_file, promo):
+    global pieces, board
     if rank + 1 == end_rank:
         for c in range(size):
             if c + 1 == end_file or c - 1 == end_file:
                 if board[end_rank][end_file] != "X":
-                    if (board[end_rank][end_file] != "P" and
-                            board[end_rank][end_file] != "R" and
-                            board[end_rank][end_file] != "B" and
-                            board[end_rank][end_file] != "N" and
-                            board[end_rank][end_file] != "Q" and
-                            board[end_rank][end_file] != "K"):
-                        board[rank][start_file] = "X"
-                        if end_rank == 7:
-                            promote(promo, end_rank, end_file)
-                        else:
-                            board[end_rank][end_file] = "P"
-                        return True
+                    for piece in pieces:
+                        if board[end_rank][end_file] == piece:
+                            return False
+                    board[rank][start_file] = "X"
+                    if end_rank == 7:
+                        promote(promo, end_rank, end_file)
+                    else:
+                        board[end_rank][end_file] = "P"
+                    return True
+
         return False
     else:
         return False
@@ -122,10 +122,11 @@ set_up_board(board, size)
 show_board(board, size)
 
 letters = ["a", "b", "c", "d", "e", "f", "g", "h"]
+pieces = ["K", "Q", "R", "B", "N", "P"]
 
 game_is_on = True
 while game_is_on:
-    value_error = False
+    value_err = False
     can_show_board = True
     captured = False
     valid = True
@@ -134,60 +135,97 @@ while game_is_on:
     promo = None
 
     # Gets a move from the player, which must be in algebraic notation.
-    move = input("White to move: ").lower()
+    move = input("White to move: ")
     print()
 
+    for piece in pieces:
+        if move[0] == piece:
+            piece_to_move = piece
+            break
+        elif piece == "P":
+            piece_to_move = piece
+
     try:
-        int(move[1])
+        if piece_to_move == "P":
+            int(move[1])
+        else:
+            int(move[2])
     except ValueError:
-        value_error = True
+        value_err = True
 
-    if len(move) > 2:
-        if move[1] == "x" and len(move) > 4:
-            if move[4] == "=":
-                promo = move[5].upper()
-            else:
-                promo = move[4].upper()
-        elif move[1] != "x":
-            if move[2] == "=":
-                promo = move[3].upper()
-            else:
-                promo = move[2].upper()
+    if piece_to_move == "P":
+        if len(move) > 2:
+            if move[1] == "x" and len(move) > 4:
+                if move[4] == "=":
+                    promo = move[5].upper()
+                else:
+                    promo = move[4].upper()
+            elif move[1] != "x":
+                if move[2] == "=":
+                    promo = move[3].upper()
+                else:
+                    promo = move[2].upper()
 
-        if promo == "Q" or promo == "R" or promo == "B" or promo == "N":
-            promotion = True
+            i = -1
+            for piece in pieces:
+                i += 1
+                if 1 <= i <= 4:
+                    if promo == piece:
+                        promotion = True
 
     if move[1] == "x":
         if len(move) == 4 or promotion:
             captured = True
+    elif piece_to_move != "P":
+        if len(move) > 3:
+            valid = False
     elif not promotion:
-        if len(move) > 2 or move[0] not in letters or value_error:
-            can_show_board = invalid()
-            move = "Invalid"
+        if len(move) > 2:
+            valid = False
 
-    # Converts a letter into a number for pawns
+    if not captured:
+        if value_err:
+            valid = False
+
+        if piece_to_move == "P":
+            if move[0] not in letters:
+                valid = False
+        else:
+            if move[1] not in letters:
+                valid = False
+
+    # Pawns ONLY!!!
     count = -1
     for letter in letters:
         count += 1
-        if letter == move[0]:
-            start_file = count
-            if not captured:
-                end_rank = int(move[1]) - 1
+        if piece_to_move == "P":
+            if letter == move[0]:
+                start_file = count
+                if not captured:
+                    end_rank = int(move[1]) - 1
+        else:
+            if letter == move[1]:
+                end_file = count
+                end_rank = int(move[2]) - 1
+
         if captured:
             if letter == move[2]:
                 end_file = count
                 end_rank = int(move[3]) - 1
 
     # Pawns
-    if move != "Invalid":
+    if valid:
         for r in range(size):
-            if board[r][start_file] == "P":
-                if captured:
-                    valid = capture(board, r, end_rank, start_file, end_file, promo)
-                    break
+            if piece_to_move == "P":
+                if board[r][start_file] == "P":
+                    if captured:
+                        valid = capture(r, end_rank, start_file, end_file, promo)
+                        if valid:
+                            break
                 else:
-                    valid = move_piece(board, r, end_rank, start_file, promo)
-                    break
+                    valid = move_piece(r, end_rank, start_file, promo)
+                    if valid:
+                        break
             elif r == 7:
                 can_show_board = invalid()
 
