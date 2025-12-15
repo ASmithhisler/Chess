@@ -52,51 +52,82 @@ def show_board(board, size):
     print("[+]  [a]  [b]  [c]  [d]  [e]  [f]  [g]  [h] ")
 
 
-def move_piece(rank, end_rank, start_file, promo):
-    global board
-    if rank == 1:
-        if rank + 2 == end_rank or rank + 1 == end_rank:
+def move_piece(start_rank, end_rank, start_file, end_file, piece_to_move, promo):
+    global pieces, board
+    if piece_to_move == "K":
+        if start_rank + 1 == end_rank or start_rank - 1 == end_rank or start_rank == end_rank:
+            if start_file + 1 == end_file or start_file - 1 == end_file or start_file == end_file:
+                if board[end_rank][end_file] == "X":
+                    board[start_rank][start_file] = "X"
+                    board[end_rank][end_file] = "K"
+                    return True
+                else:
+                    return False
+            else:
+                return False
+        else:
+            return False
+    else:
+        if start_rank == 1:
+            if start_rank + 2 == end_rank or start_rank + 1 == end_rank:
+                if board[end_rank][start_file] == "X":
+                    board[start_rank][start_file] = "X"
+                    board[end_rank][start_file] = "P"
+                    return True
+                else:
+                    return False
+            else:
+                return False
+        elif start_rank + 1 == end_rank:
             if board[end_rank][start_file] == "X":
-                board[rank][start_file] = "X"
-                board[end_rank][start_file] = "P"
+                board[start_rank][start_file] = "X"
+                if end_rank == 7:
+                    promote(promo, end_rank, start_file)
+                else:
+                    board[end_rank][start_file] = "P"
                 return True
             else:
                 return False
         else:
             return False
-    elif rank + 1 == end_rank:
-        if board[end_rank][start_file] == "X":
-            board[rank][start_file] = "X"
-            if end_rank == 7:
-                promote(promo, end_rank, start_file)
-            else:
-                board[end_rank][start_file] = "P"
-            return True
-        else:
-            return False
-    else:
-        return False
 
 
-def capture(rank, end_rank, start_file, end_file, promo):
+def capture(start_rank, end_rank, start_file, end_file, piece_to_move, promo):
     global pieces, board
-    if rank + 1 == end_rank:
-        for c in range(size):
-            if c + 1 == end_file or c - 1 == end_file:
+    if piece_to_move == "K":
+        if start_rank + 1 == end_rank or start_rank - 1 == end_rank or start_rank == end_rank:
+            if start_file + 1 == end_file or start_file - 1 == end_file or start_file == end_file:
                 if board[end_rank][end_file] != "X":
                     for piece in pieces:
                         if board[end_rank][end_file] == piece:
                             return False
-                    board[rank][start_file] = "X"
-                    if end_rank == 7:
-                        promote(promo, end_rank, end_file)
-                    else:
-                        board[end_rank][end_file] = "P"
+                    board[start_rank][start_file] = "X"
+                    board[end_rank][end_file] = "K"
                     return True
-
-        return False
+                else:
+                    return False
+            else:
+                return False
+        else:
+            return False
     else:
-        return False
+        if start_rank + 1 == end_rank:
+            for c in range(size):
+                if c + 1 == end_file or c - 1 == end_file:
+                    if board[end_rank][end_file] != "X":
+                        for piece in pieces:
+                            if board[end_rank][end_file] == piece:
+                                return False
+                        board[start_rank][start_file] = "X"
+                        if end_rank == 7:
+                            promote(promo, end_rank, end_file)
+                        else:
+                            board[end_rank][end_file] = "P"
+                        return True
+
+            return False
+        else:
+            return False
 
 
 def promote(piece, end_rank, end_file):
@@ -131,6 +162,7 @@ while game_is_on:
     captured = False
     valid = True
     promotion = False
+    can_breakout = False
 
     promo = None
 
@@ -194,7 +226,6 @@ while game_is_on:
             if move[1] not in letters:
                 valid = False
 
-    # Pawns ONLY!!!
     count = -1
     for letter in letters:
         count += 1
@@ -213,21 +244,34 @@ while game_is_on:
                 end_file = count
                 end_rank = int(move[3]) - 1
 
-    # Pawns
     if valid:
-        for r in range(size):
-            if piece_to_move == "P":
+        if piece_to_move == "P":
+            for r in range(size):
                 if board[r][start_file] == "P":
                     if captured:
-                        valid = capture(r, end_rank, start_file, end_file, promo)
-                        if valid:
-                            break
-                else:
-                    valid = move_piece(r, end_rank, start_file, promo)
+                        valid = capture(r, end_rank, start_file, end_file, piece_to_move, promo)
+                    else:
+                        valid = move_piece(r, end_rank, start_file, None, piece_to_move, promo)
+
                     if valid:
                         break
-            elif r == 7:
-                can_show_board = invalid()
+                elif r == 7:
+                    can_show_board = invalid()
+        else:
+            if piece_to_move == "K":
+                for r in range(size):
+                    if can_breakout:
+                        break
+                    for f in range(size):
+                        if board[r][f] == "K":
+                            if captured:
+                                valid = capture(r, end_rank, f, end_file, piece_to_move, promo)
+                            else:
+                                valid = move_piece(r, end_rank, f, end_file, piece_to_move, promo)
+
+                            if valid:
+                                can_breakout = True
+                                break
 
     # Checks for illegal moves.
     if not valid:
