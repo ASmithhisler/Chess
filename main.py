@@ -132,12 +132,12 @@ def capture(start_rank, end_rank, start_file, end_file, piece_to_move, promo):
 
 def promote(piece, end_rank, end_file):
     if piece is None:
-        promo = input("What do you want to promote to? (Q, R, B, or N): ").upper()
+        promote_to = input("What do you want to promote to? (Q, R, B, or N): ").upper()
     else:
-        promo = piece
+        promote_to = piece
 
-    if promo == "Q" or promo == "R" or promo == "B" or promo == "N":
-        board[end_rank][end_file] = promo
+    if promote_to == "Q" or promote_to == "R" or promote_to == "B" or promote_to == "N":
+        board[end_rank][end_file] = promote_to
 
 
 def invalid():
@@ -266,33 +266,40 @@ while game_is_on:
                     end_rank = int(move[3]) - 1
 
         # Moves pieces.
-        if piece_to_move == "P":
-            for r in range(size):
-                if board[r][start_file] == "P":
-                    if captured:
-                        valid = capture(r, end_rank, start_file, end_file, piece_to_move, promo)
-                    else:
-                        valid = move_piece(r, end_rank, start_file, None, piece_to_move, promo)
+        for r in range(size):
+            if can_breakout:
+                break
+            elif board[r][start_file] == "P":
+                if captured:
+                    valid = capture(r, end_rank, start_file, end_file, piece_to_move, promo)
+                else:
+                    valid = move_piece(r, end_rank, start_file, None, piece_to_move, promo)
 
-                    if valid:
-                        break
+                if valid:
+                    break
                 elif r == 7:
                     valid = False
-        else:
-            if piece_to_move == "K":
-                for r in range(size):
-                    if can_breakout:
-                        break
-                    for f in range(size):
-                        if board[r][f] == "K":
-                            if captured:
-                                valid = capture(r, end_rank, f, end_file, piece_to_move, promo)
-                            else:
-                                valid = move_piece(r, end_rank, f, end_file, piece_to_move, promo)
 
-                            if valid:
-                                can_breakout = True
-                                break
+            for f in range(size):
+                if board[r][f] == "K" and piece_to_move == "K":
+                    if captured:
+                        valid = capture(r, end_rank, f, end_file, piece_to_move, promo)
+                    else:
+                        valid = move_piece(r, end_rank, f, end_file, piece_to_move, promo)
+                    if valid:
+                        can_breakout = True
+                        break
+                elif board[r][f] == "B" and piece_to_move == "B":
+                    if captured:
+                        valid = capture(r, end_rank, f, end_file, piece_to_move, promo)
+                    else:
+                        valid = move_piece(r, end_rank, f, end_file, piece_to_move, promo)
+                    if valid:
+                        can_breakout = True
+                        break
+
+                if r == 7:
+                    valid = False
 
     # Checks for illegal moves.
     if not valid:
