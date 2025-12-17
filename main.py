@@ -170,6 +170,7 @@ while game_is_on:
     move = input("White to move: ")
     print()
 
+    # Checks for the piece being moved.
     for piece in pieces:
         if move[0] == piece:
             piece_to_move = piece
@@ -177,6 +178,7 @@ while game_is_on:
         elif piece == "P":
             piece_to_move = piece
 
+    # Checks for a promotion (if specified in the move).
     if piece_to_move == "P":
         if len(move) > 2:
             if move[1] == "x" and len(move) > 4:
@@ -189,7 +191,6 @@ while game_is_on:
                     promo = move[2].upper()
                 except IndexError:
                     promo = move[3].upper()
-
             i = -1
             for piece in pieces:
                 i += 1
@@ -197,6 +198,7 @@ while game_is_on:
                     if promo == piece:
                         promotion = True
 
+    # Checks the length of non-promotion moves.
     if not promotion:
         if piece_to_move == "P":
             if len(move) < 2:
@@ -206,25 +208,36 @@ while game_is_on:
                 valid = False
 
     if valid:
+        # Checks for a capture.
         if move[1] == "x":
             if len(move) == 4 or promotion:
                 captured = True
-        elif piece_to_move != "P":
-            if len(move) > 3:
-                valid = False
-        elif not promotion:
-            if len(move) > 2:
-                valid = False
+        else:
+            # Checks the length of non-capturing and non-promotion moves.
+            if piece_to_move != "P":
+                if len(move) > 3:
+                    valid = False
+            elif not promotion:
+                if len(move) > 2:
+                    valid = False
 
-        if not captured:
-            try:
+        # Checks if the end position has a number in it.
+        try:
+            if captured:
+                int(move[3])
+            else:
                 if piece_to_move == "P":
                     int(move[1])
                 else:
                     int(move[2])
-            except ValueError:
-                valid = False
+        except ValueError:
+            valid = False
 
+        # Checks if the end position has a letter in it.
+        if captured:
+            if move[2] not in letters:
+                valid = False
+        else:
             if piece_to_move == "P":
                 if move[0] not in letters:
                     valid = False
@@ -232,6 +245,7 @@ while game_is_on:
                 if move[1] not in letters:
                     valid = False
 
+    # Finds the end pos of a piece w/ or w/o a start pos.
     if valid:
         count = -1
         for letter in letters:
@@ -251,6 +265,7 @@ while game_is_on:
                     end_file = count
                     end_rank = int(move[3]) - 1
 
+        # Moves pieces.
         if piece_to_move == "P":
             for r in range(size):
                 if board[r][start_file] == "P":
