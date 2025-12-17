@@ -177,26 +177,18 @@ while game_is_on:
         elif piece == "P":
             piece_to_move = piece
 
-    try:
-        if piece_to_move == "P":
-            int(move[1])
-        else:
-            int(move[2])
-    except ValueError:
-        value_err = True
-
     if piece_to_move == "P":
         if len(move) > 2:
             if move[1] == "x" and len(move) > 4:
-                if move[4] == "=":
+                try:
                     promo = move[5].upper()
-                else:
+                except IndexError:
                     promo = move[4].upper()
             elif move[1] != "x":
-                if move[2] == "=":
-                    promo = move[3].upper()
-                else:
+                try:
                     promo = move[2].upper()
+                except IndexError:
+                    promo = move[3].upper()
 
             i = -1
             for piece in pieces:
@@ -205,46 +197,60 @@ while game_is_on:
                     if promo == piece:
                         promotion = True
 
-    if move[1] == "x":
-        if len(move) == 4 or promotion:
-            captured = True
-    elif piece_to_move != "P":
-        if len(move) > 3:
-            valid = False
-    elif not promotion:
-        if len(move) > 2:
-            valid = False
-
-    if not captured:
-        if value_err:
-            valid = False
-
+    if not promotion:
         if piece_to_move == "P":
-            if move[0] not in letters:
+            if len(move) < 2:
                 valid = False
         else:
-            if move[1] not in letters:
+            if len(move) < 3:
                 valid = False
-
-    count = -1
-    for letter in letters:
-        count += 1
-        if piece_to_move == "P":
-            if letter == move[0]:
-                start_file = count
-                if not captured:
-                    end_rank = int(move[1]) - 1
-        else:
-            if letter == move[1]:
-                end_file = count
-                end_rank = int(move[2]) - 1
-
-        if captured:
-            if letter == move[2]:
-                end_file = count
-                end_rank = int(move[3]) - 1
 
     if valid:
+        if move[1] == "x":
+            if len(move) == 4 or promotion:
+                captured = True
+        elif piece_to_move != "P":
+            if len(move) > 3:
+                valid = False
+        elif not promotion:
+            if len(move) > 2:
+                valid = False
+
+        if not captured:
+            try:
+                if piece_to_move == "P":
+                    int(move[1])
+                else:
+                    int(move[2])
+            except ValueError:
+                valid = False
+
+            if piece_to_move == "P":
+                if move[0] not in letters:
+                    valid = False
+            else:
+                if move[1] not in letters:
+                    valid = False
+
+    if valid:
+        count = -1
+        for letter in letters:
+            count += 1
+            if piece_to_move == "P":
+                if letter == move[0]:
+                    start_file = count
+                    if not captured:
+                        end_rank = int(move[1]) - 1
+            else:
+                if letter == move[1]:
+                    end_file = count
+                    end_rank = int(move[2]) - 1
+
+            if captured:
+                if letter == move[2]:
+                    end_file = count
+                    end_rank = int(move[3]) - 1
+
         if piece_to_move == "P":
             for r in range(size):
                 if board[r][start_file] == "P":
@@ -256,7 +262,7 @@ while game_is_on:
                     if valid:
                         break
                 elif r == 7:
-                    can_show_board = invalid()
+                    valid = False
         else:
             if piece_to_move == "K":
                 for r in range(size):
