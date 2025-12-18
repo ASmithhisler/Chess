@@ -77,6 +77,17 @@ def move_piece(start_rank, end_rank, start_file, end_file, piece_to_move, promo)
                 return False
         else:
             return False
+    elif piece_to_move == "R":
+        if ((abs(end_rank - start_rank) > 0 and abs(end_file - start_file) == 0) or
+                (abs(end_file - start_file) > 0 and abs(end_rank - start_rank) == 0)):
+            if board[end_rank][end_file] == "X":
+                board[start_rank][start_file] = "X"
+                board[end_rank][end_file] = "R"
+                return True
+            else:
+                return False
+        else:
+            return False
     else:
         if start_rank == 1:
             if start_rank + 2 == end_rank or start_rank + 1 == end_rank:
@@ -128,6 +139,20 @@ def capture(start_rank, end_rank, start_file, end_file, piece_to_move, promo):
                         return False
                 board[start_rank][start_file] = "X"
                 board[end_rank][end_file] = "B"
+                return True
+            else:
+                return False
+        else:
+            return False
+    elif piece_to_move == "R":
+        if ((abs(end_rank - start_rank) > 0 and abs(end_file - start_file) == 0) or
+                (abs(end_file - start_file) > 0 and abs(end_rank - start_rank) == 0)):
+            if board[end_rank][end_file] != "X":
+                for piece in pieces:
+                    if board[end_rank][end_file] == piece:
+                        return False
+                board[start_rank][start_file] = "X"
+                board[end_rank][end_file] = "R"
                 return True
             else:
                 return False
@@ -248,19 +273,25 @@ while game_is_on:
                 if len(move) > 2:
                     valid = False
 
-        # Checks if the end position has a number in it.
+        # Checks if the end position has a valid number in it.
         try:
             if captured:
                 int(move[3])
+                if int(move[3]) > 8:
+                    valid = False
             else:
                 if piece_to_move == "P":
                     int(move[1])
+                    if int(move[1]) > 8:
+                        valid = False
                 else:
                     int(move[2])
+                    if int(move[2]) > 8:
+                        valid = False
         except ValueError:
             valid = False
 
-        # Checks if the end position has a letter in it.
+        # Checks if the end position has a valid letter in it.
         if captured:
             if move[2] not in letters:
                 valid = False
@@ -318,6 +349,14 @@ while game_is_on:
                         can_breakout = True
                         break
                 elif board[r][f] == "B" and piece_to_move == "B":
+                    if captured:
+                        valid = capture(r, end_rank, f, end_file, piece_to_move, promo)
+                    else:
+                        valid = move_piece(r, end_rank, f, end_file, piece_to_move, promo)
+                    if valid:
+                        can_breakout = True
+                        break
+                elif board[r][f] == "R" and piece_to_move == "R":
                     if captured:
                         valid = capture(r, end_rank, f, end_file, piece_to_move, promo)
                     else:
