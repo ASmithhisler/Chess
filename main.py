@@ -67,6 +67,16 @@ def move_piece(start_rank, end_rank, start_file, end_file, piece_to_move, promo)
                 return False
         else:
             return False
+    elif piece_to_move == "B":
+        if abs(end_rank - start_rank) == abs(end_file - start_file):
+            if board[end_rank][end_file] == "X":
+                board[start_rank][start_file] = "X"
+                board[end_rank][end_file] = "B"
+                return True
+            else:
+                return False
+        else:
+            return False
     else:
         if start_rank == 1:
             if start_rank + 2 == end_rank or start_rank + 1 == end_rank:
@@ -106,6 +116,19 @@ def capture(start_rank, end_rank, start_file, end_file, piece_to_move, promo):
                     return True
                 else:
                     return False
+            else:
+                return False
+        else:
+            return False
+    elif piece_to_move == "B":
+        if abs(end_rank - start_rank) == abs(end_file - start_file):
+            if board[end_rank][end_file] != "X":
+                for piece in pieces:
+                    if board[end_rank][end_file] == piece:
+                        return False
+                board[start_rank][start_file] = "X"
+                board[end_rank][end_file] = "B"
+                return True
             else:
                 return False
         else:
@@ -171,41 +194,45 @@ while game_is_on:
     print()
 
     # Checks for the piece being moved.
-    for piece in pieces:
-        if move[0] == piece:
-            piece_to_move = piece
-            break
-        elif piece == "P":
-            piece_to_move = piece
+    try:
+        for piece in pieces:
+            if move[0] == piece:
+                piece_to_move = piece
+                break
+            elif piece == "P":
+                piece_to_move = piece
+    except IndexError:
+        valid = False
 
-    # Checks for a promotion (if specified in the move).
-    if piece_to_move == "P":
-        if len(move) > 2:
-            if move[1] == "x" and len(move) > 4:
-                try:
-                    promo = move[5].upper()
-                except IndexError:
-                    promo = move[4].upper()
-            elif move[1] != "x":
-                try:
-                    promo = move[2].upper()
-                except IndexError:
-                    promo = move[3].upper()
-            i = -1
-            for piece in pieces:
-                i += 1
-                if 1 <= i <= 4:
-                    if promo == piece:
-                        promotion = True
-
-    # Checks the length of non-promotion moves.
-    if not promotion:
+    if valid:
+        # Checks for a promotion (if specified in the move).
         if piece_to_move == "P":
-            if len(move) < 2:
-                valid = False
-        else:
-            if len(move) < 3:
-                valid = False
+            if len(move) > 2:
+                if move[1] == "x" and len(move) > 4:
+                    try:
+                        promo = move[5].upper()
+                    except IndexError:
+                        promo = move[4].upper()
+                elif move[1] != "x":
+                    try:
+                        promo = move[2].upper()
+                    except IndexError:
+                        promo = move[3].upper()
+                i = -1
+                for piece in pieces:
+                    i += 1
+                    if 1 <= i <= 4:
+                        if promo == piece:
+                            promotion = True
+
+        # Checks the length of non-promotion moves.
+        if not promotion:
+            if piece_to_move == "P":
+                if len(move) < 2:
+                    valid = False
+            else:
+                if len(move) < 3:
+                    valid = False
 
     if valid:
         # Checks for a capture.
@@ -269,16 +296,17 @@ while game_is_on:
         for r in range(size):
             if can_breakout:
                 break
-            elif board[r][start_file] == "P":
-                if captured:
-                    valid = capture(r, end_rank, start_file, end_file, piece_to_move, promo)
-                else:
-                    valid = move_piece(r, end_rank, start_file, None, piece_to_move, promo)
+            elif piece_to_move == "P":
+                if board[r][start_file] == "P":
+                    if captured:
+                        valid = capture(r, end_rank, start_file, end_file, piece_to_move, promo)
+                    else:
+                        valid = move_piece(r, end_rank, start_file, None, piece_to_move, promo)
 
-                if valid:
-                    break
-                elif r == 7:
-                    valid = False
+                    if valid:
+                        break
+                    elif r == 7:
+                        valid = False
 
             for f in range(size):
                 if board[r][f] == "K" and piece_to_move == "K":
