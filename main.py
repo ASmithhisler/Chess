@@ -243,6 +243,9 @@ def move_piece(start_rank, end_rank, start_file, end_file, piece_to_move, promo)
     else:
         if start_rank == 1:
             if start_rank + 2 == end_rank or start_rank + 1 == end_rank:
+                if start_rank + 2 == end_rank:
+                    if board[start_rank + 1][start_file] != "X":
+                        return False
                 if board[end_rank][start_file] == "X":
                     board[start_rank][start_file] = "X"
                     board[end_rank][start_file] = "P"
@@ -641,7 +644,7 @@ while game_is_on:
                     if captured:
                         valid = capture(r, end_rank, start_file, end_file, piece_to_move, promo)
                     else:
-                        valid = move_piece(r, end_rank, start_file, None, piece_to_move, promo)
+                        valid = move_piece(r, end_rank, start_file, start_file, piece_to_move, promo)
 
                     if valid:
                         break
