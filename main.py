@@ -52,442 +52,50 @@ def show_board(board, size):
     print("[+]  [a]  [b]  [c]  [d]  [e]  [f]  [g]  [h] ")
 
 
-def move_piece(start_rank, end_rank, start_file, end_file, piece_to_move, promo):
-    global pieces, board
-    if piece_to_move == "K":
-        if start_rank + 1 == end_rank or start_rank - 1 == end_rank or start_rank == end_rank:
-            if start_file + 1 == end_file or start_file - 1 == end_file or start_file == end_file:
-                if board[end_rank][end_file] == "X":
-                    board[start_rank][start_file] = "X"
-                    board[end_rank][end_file] = "K"
-                    return True
-                else:
+def move_pawn(start_rank, end_rank, start_file, end_file, piece_to_move, captured, promo):
+    global board, size, pieces
+    if start_rank == 1 and not captured:
+        if start_rank + 2 == end_rank or start_rank + 1 == end_rank:
+            if start_rank + 2 == end_rank:
+                if board[start_rank + 1][start_file] != "X":
                     return False
-            else:
-                return False
-        else:
-            return False
-    elif piece_to_move == "B":
-        if abs(end_rank - start_rank) == abs(end_file - start_file):
-
-            # Checks if there is a piece in the path.
-            # up-right = ++, down-left = --, up-left = +-, down_right = -+.
-            no_block = True
-            for i in range(abs(end_rank - start_rank) + 1):
-                if end_rank - start_rank > 0 and end_file - start_file > 0:
-                    if board[start_rank + i][start_file + i] != "X":
-                        if board[start_rank + i][start_file + i] == "B":
-                            no_block = True
-                        else:
-                            no_block = False
-                elif end_rank - start_rank < 0 and end_file - start_file < 0:
-                    if board[start_rank - i][start_file - i] != "X":
-                        if board[start_rank - i][start_file - i] == "B":
-                            no_block = True
-                        else:
-                            no_block = False
-                elif end_rank - start_rank > 0 > end_file - start_file:
-                    if board[start_rank + i][start_file - i] != "X":
-                        if board[start_rank + i][start_file - i] == "B":
-                            no_block = True
-                        else:
-                            no_block = False
-                elif end_rank - start_rank < 0 < end_file - start_file:
-                    if board[start_rank - i][start_file + i] != "X":
-                        if board[start_rank - i][start_file + i] == "B":
-                            no_block = True
-                        else:
-                            no_block = False
-            if not no_block:
-                return False
-
-            if board[end_rank][end_file] == "X":
-                board[start_rank][start_file] = "X"
-                board[end_rank][end_file] = "B"
-                return True
-            else:
-                return False
-        else:
-            return False
-    elif piece_to_move == "R":
-        if ((abs(end_rank - start_rank) > 0 and abs(end_file - start_file) == 0) or
-                (abs(end_file - start_file) > 0 and abs(end_rank - start_rank) == 0)):
-
-            # Checks if there is a piece in the path.
-            # up = +=, down = -=, right = =+, left = =-
-            no_block = True
-            if abs(end_rank - start_rank) > 0 and abs(end_file - start_file) == 0:
-                for i in range(abs(end_rank - start_rank) + 1):
-                    if end_rank - start_rank > 0:
-                        if board[start_rank + i][start_file] != "X":
-                            if board[start_rank + i][start_file] == "R":
-                                no_block = True
-                            else:
-                                no_block = False
-                    else:
-                        if board[start_rank - i][start_file] != "X":
-                            if board[start_rank - i][start_file] == "R":
-                                no_block = True
-                            else:
-                                no_block = False
-            elif abs(end_file - start_file) > 0 and abs(end_rank - start_rank) == 0:
-                for i in range(abs(end_file - start_file) + 1):
-                    if end_file - start_file > 0:
-                        if board[start_rank][start_file + i] != "X":
-                            if board[start_rank][start_file + i] == "R":
-                                no_block = True
-                            else:
-                                no_block = False
-                    else:
-                        if board[start_rank][start_file - i] != "X":
-                            if board[start_rank][start_file - i] == "R":
-                                no_block = True
-                            else:
-                                no_block = False
-            if not no_block:
-                return False
-
-            if board[end_rank][end_file] == "X":
-                board[start_rank][start_file] = "X"
-                board[end_rank][end_file] = "R"
-                return True
-            else:
-                return False
-        else:
-            return False
-    elif piece_to_move == "Q":
-        if abs(end_rank - start_rank) == abs(end_file - start_file):
-
-            # Checks if there is a piece in the path.
-            # up-right = ++, down-left = --, up-left = +-, down_right = -+.
-            no_block = True
-            for i in range(abs(end_rank - start_rank) + 1):
-                if end_rank - start_rank > 0 and end_file - start_file > 0:
-                    if board[start_rank + i][start_file + i] != "X":
-                        if board[start_rank + i][start_file + i] == "Q":
-                            no_block = True
-                        else:
-                            no_block = False
-                elif end_rank - start_rank < 0 and end_file - start_file < 0:
-                    if board[start_rank - i][start_file - i] != "X":
-                        if board[start_rank - i][start_file - i] == "Q":
-                            no_block = True
-                        else:
-                            no_block = False
-                elif end_rank - start_rank > 0 > end_file - start_file:
-                    if board[start_rank + i][start_file - i] != "X":
-                        if board[start_rank + i][start_file - i] == "Q":
-                            no_block = True
-                        else:
-                            no_block = False
-                elif end_rank - start_rank < 0 < end_file - start_file:
-                    if board[start_rank - i][start_file + i] != "X":
-                        if board[start_rank - i][start_file + i] == "Q":
-                            no_block = True
-                        else:
-                            no_block = False
-            if not no_block:
-                return False
-
-            if board[end_rank][end_file] == "X":
-                board[start_rank][start_file] = "X"
-                board[end_rank][end_file] = "Q"
-                return True
-            else:
-                return False
-        if ((abs(end_rank - start_rank) > 0 and abs(end_file - start_file) == 0) or
-                (abs(end_file - start_file) > 0 and abs(end_rank - start_rank) == 0)):
-
-            # Checks if there is a piece in the path.
-            # up = +=, down = -=, right = =+, left = =-
-            no_block = True
-            if abs(end_rank - start_rank) > 0 and abs(end_file - start_file) == 0:
-                for i in range(abs(end_rank - start_rank) + 1):
-                    if end_rank - start_rank > 0:
-                        if board[start_rank + i][start_file] != "X":
-                            if board[start_rank + i][start_file] == "Q":
-                                no_block = True
-                            else:
-                                no_block = False
-                    else:
-                        if board[start_rank - i][start_file] != "X":
-                            if board[start_rank - i][start_file] == "Q":
-                                no_block = True
-                            else:
-                                no_block = False
-            elif abs(end_file - start_file) > 0 and abs(end_rank - start_rank) == 0:
-                for i in range(abs(end_file - start_file) + 1):
-                    if end_file - start_file > 0:
-                        if board[start_rank][start_file + i] != "X":
-                            if board[start_rank][start_file + i] == "Q":
-                                no_block = True
-                            else:
-                                no_block = False
-                    else:
-                        if board[start_rank][start_file - i] != "X":
-                            if board[start_rank][start_file - i] == "Q":
-                                no_block = True
-                            else:
-                                no_block = False
-            if not no_block:
-                return False
-
-            if board[end_rank][end_file] == "X":
-                board[start_rank][start_file] = "X"
-                board[end_rank][end_file] = "Q"
-                return True
-            else:
-                return False
-        else:
-            return False
-    else:
-        if start_rank == 1:
-            if start_rank + 2 == end_rank or start_rank + 1 == end_rank:
-                if start_rank + 2 == end_rank:
-                    if board[start_rank + 1][start_file] != "X":
-                        return False
-                if board[end_rank][start_file] == "X":
-                    board[start_rank][start_file] = "X"
-                    board[end_rank][start_file] = "P"
-                    return True
-                else:
-                    return False
-            else:
-                return False
-        elif start_rank + 1 == end_rank:
             if board[end_rank][start_file] == "X":
                 board[start_rank][start_file] = "X"
-                if end_rank == 7:
-                    promote(promo, end_rank, start_file)
-                else:
-                    board[end_rank][start_file] = "P"
+                board[end_rank][start_file] = piece_to_move
                 return True
             else:
                 return False
         else:
             return False
-
-
-def capture(start_rank, end_rank, start_file, end_file, piece_to_move, promo):
-    global pieces, board
-    if piece_to_move == "K":
-        if start_rank + 1 == end_rank or start_rank - 1 == end_rank or start_rank == end_rank:
-            if start_file + 1 == end_file or start_file - 1 == end_file or start_file == end_file:
+    elif start_rank + 1 == end_rank:
+        if captured:
+            if start_file + 1 == end_file or start_file - 1 == end_file:
                 if board[end_rank][end_file] != "X":
                     for piece in pieces:
                         if board[end_rank][end_file] == piece:
                             return False
                     board[start_rank][start_file] = "X"
-                    board[end_rank][end_file] = "K"
+                    if end_rank == 7:
+                        promote(promo, end_rank, end_file)
+                    else:
+                        board[end_rank][end_file] = piece_to_move
                     return True
                 else:
                     return False
             else:
                 return False
         else:
-            return False
-    elif piece_to_move == "B":
-        if abs(end_rank - start_rank) == abs(end_file - start_file):
-
-            # Checks if there is a piece in the path.
-            # ++ = up-right, -- = down-left, +- = up-left, -+ = down_right.
-            no_block = True
-            for i in range(abs(end_rank - start_rank) + 1):
-                if end_rank - start_rank > 0 and end_file - start_file > 0:
-                    if board[start_rank + i][start_file + i] != "X":
-                        if board[start_rank + i][start_file + i] == "B":
-                            no_block = True
-                        else:
-                            no_block = False
-                elif end_rank - start_rank < 0 and end_file - start_file < 0:
-                    if board[start_rank - i][start_file - i] != "X":
-                        if board[start_rank - i][start_file - i] == "B":
-                            no_block = True
-                        else:
-                            no_block = False
-                elif end_rank - start_rank > 0 > end_file - start_file:
-                    if board[start_rank + i][start_file - i] != "X":
-                        if board[start_rank + i][start_file - i] == "B":
-                            no_block = True
-                        else:
-                            no_block = False
-                elif end_rank - start_rank < 0 < end_file - start_file:
-                    if board[start_rank - i][start_file + i] != "X":
-                        if board[start_rank - i][start_file + i] == "B":
-                            no_block = True
-                        else:
-                            no_block = False
-            if not no_block:
-                return False
-
-            if board[end_rank][end_file] != "X":
-                for piece in pieces:
-                    if board[end_rank][end_file] == piece:
-                        return False
+            if board[end_rank][start_file] == "X":
                 board[start_rank][start_file] = "X"
-                board[end_rank][end_file] = "B"
+                if end_rank == 7:
+                    promote(promo, end_rank, start_file)
+                else:
+                    board[end_rank][start_file] = piece_to_move
                 return True
             else:
                 return False
-        else:
-            return False
-    elif piece_to_move == "R":
-        if ((abs(end_rank - start_rank) > 0 and abs(end_file - start_file) == 0) or
-                (abs(end_file - start_file) > 0 and abs(end_rank - start_rank) == 0)):
-
-            # Checks if there is a piece in the path.
-            no_block = True
-            if abs(end_rank - start_rank) > 0 and abs(end_file - start_file) == 0:
-                for i in range(abs(end_rank - start_rank) + 1):
-                    if end_rank - start_rank > 0:
-                        if board[start_rank + i][start_file] != "X":
-                            if board[start_rank + i][start_file] == "R":
-                                no_block = True
-                            else:
-                                no_block = False
-                    else:
-                        if board[start_rank - i][start_file] != "X":
-                            if board[start_rank - i][start_file] == "R":
-                                no_block = True
-                            else:
-                                no_block = False
-            elif abs(end_file - start_file) > 0 and abs(end_rank - start_rank) == 0:
-                for i in range(abs(end_file - start_file) + 1):
-                    if end_file - start_file > 0:
-                        if board[start_rank][start_file + i] != "X":
-                            if board[start_rank][start_file + i] == "R":
-                                no_block = True
-                            else:
-                                no_block = False
-                    else:
-                        if board[start_rank][start_file - i] != "X":
-                            if board[start_rank][start_file - i] == "R":
-                                no_block = True
-                            else:
-                                no_block = False
-            if not no_block:
-                return False
-
-            if board[end_rank][end_file] != "X":
-                for piece in pieces:
-                    if board[end_rank][end_file] == piece:
-                        return False
-                board[start_rank][start_file] = "X"
-                board[end_rank][end_file] = "R"
-                return True
-            else:
-                return False
-        else:
-            return False
-    elif piece_to_move == "Q":
-        if abs(end_rank - start_rank) == abs(end_file - start_file):
-
-            # Checks if there is a piece in the path.
-            # up-right = ++, down-left = --, up-left = +-, down_right = -+.
-            no_block = True
-            for i in range(abs(end_rank - start_rank) + 1):
-                if end_rank - start_rank > 0 and end_file - start_file > 0:
-                    if board[start_rank + i][start_file + i] != "X":
-                        if board[start_rank + i][start_file + i] == "Q":
-                            no_block = True
-                        else:
-                            no_block = False
-                elif end_rank - start_rank < 0 and end_file - start_file < 0:
-                    if board[start_rank - i][start_file - i] != "X":
-                        if board[start_rank - i][start_file - i] == "Q":
-                            no_block = True
-                        else:
-                            no_block = False
-                elif end_rank - start_rank > 0 > end_file - start_file:
-                    if board[start_rank + i][start_file - i] != "X":
-                        if board[start_rank + i][start_file - i] == "Q":
-                            no_block = True
-                        else:
-                            no_block = False
-                elif end_rank - start_rank < 0 < end_file - start_file:
-                    if board[start_rank - i][start_file + i] != "X":
-                        if board[start_rank - i][start_file + i] == "Q":
-                            no_block = True
-                        else:
-                            no_block = False
-            if not no_block:
-                return False
-
-            if board[end_rank][end_file] != "X":
-                for piece in pieces:
-                    if board[end_rank][end_file] == piece:
-                        return False
-                board[start_rank][start_file] = "X"
-                board[end_rank][end_file] = "R"
-                return True
-            else:
-                return False
-        if ((abs(end_rank - start_rank) > 0 and abs(end_file - start_file) == 0) or
-                (abs(end_file - start_file) > 0 and abs(end_rank - start_rank) == 0)):
-
-            # Checks if there is a piece in the path.
-            # up = +=, down = -=, right = =+, left = =-
-            no_block = True
-            if abs(end_rank - start_rank) > 0 and abs(end_file - start_file) == 0:
-                for i in range(abs(end_rank - start_rank) + 1):
-                    if end_rank - start_rank > 0:
-                        if board[start_rank + i][start_file] != "X":
-                            if board[start_rank + i][start_file] == "Q":
-                                no_block = True
-                            else:
-                                no_block = False
-                    else:
-                        if board[start_rank - i][start_file] != "X":
-                            if board[start_rank - i][start_file] == "Q":
-                                no_block = True
-                            else:
-                                no_block = False
-            elif abs(end_file - start_file) > 0 and abs(end_rank - start_rank) == 0:
-                for i in range(abs(end_file - start_file) + 1):
-                    if end_file - start_file > 0:
-                        if board[start_rank][start_file + i] != "X":
-                            if board[start_rank][start_file + i] == "Q":
-                                no_block = True
-                            else:
-                                no_block = False
-                    else:
-                        if board[start_rank][start_file - i] != "X":
-                            if board[start_rank][start_file - i] == "Q":
-                                no_block = True
-                            else:
-                                no_block = False
-            if not no_block:
-                return False
-
-            if board[end_rank][end_file] != "X":
-                for piece in pieces:
-                    if board[end_rank][end_file] == piece:
-                        return False
-                board[start_rank][start_file] = "X"
-                board[end_rank][end_file] = "Q"
-                return True
-            else:
-                return False
-        else:
-            return False
     else:
-        if start_rank + 1 == end_rank:
-            for c in range(size):
-                if c + 1 == end_file or c - 1 == end_file:
-                    if board[end_rank][end_file] != "X":
-                        for piece in pieces:
-                            if board[end_rank][end_file] == piece:
-                                return False
-                        board[start_rank][start_file] = "X"
-                        if end_rank == 7:
-                            promote(promo, end_rank, end_file)
-                        else:
-                            board[end_rank][end_file] = "P"
-                        return True
-
-            return False
-        else:
-            return False
+        return False
 
 
 def promote(piece, end_rank, end_file):
@@ -498,6 +106,159 @@ def promote(piece, end_rank, end_file):
 
     if promote_to == "Q" or promote_to == "R" or promote_to == "B" or promote_to == "N":
         board[end_rank][end_file] = promote_to
+
+
+def move_king(start_rank, end_rank, start_file, end_file, piece_to_move, captured):
+    global board, size, pieces
+    if start_rank + 1 == end_rank or start_rank - 1 == end_rank or start_rank == end_rank:
+        if start_file + 1 == end_file or start_file - 1 == end_file or start_file == end_file:
+            if captured:
+                if board[end_rank][end_file] != "X":
+                    for piece in pieces:
+                        if board[end_rank][end_file] == piece:
+                            return False
+                    board[start_rank][start_file] = "X"
+                    board[end_rank][end_file] = piece_to_move
+                    return True
+                else:
+                    return False
+            else:
+                if board[end_rank][end_file] == "X":
+                    board[start_rank][start_file] = "X"
+                    board[end_rank][end_file] = piece_to_move
+                    return True
+                else:
+                    return False
+        else:
+            return False
+    else:
+        return False
+
+
+def move_bishop(start_rank, end_rank, start_file, end_file, piece_to_move, captured):
+    global board, size, pieces
+    if abs(end_rank - start_rank) == abs(end_file - start_file):
+
+        # Checks if there is a piece in the path.
+        # up-right = ++, down-left = --, up-left = +-, down_right = -+.
+        no_block = True
+        for i in range(abs(end_rank - start_rank)):
+            if end_rank - start_rank > 0 and end_file - start_file > 0:
+                if board[start_rank + i][start_file + i] != "X":
+                    if board[start_rank + i][start_file + i] == piece_to_move:
+                        no_block = True
+                    else:
+                        no_block = False
+            elif end_rank - start_rank < 0 and end_file - start_file < 0:
+                if board[start_rank - i][start_file - i] != "X":
+                    if board[start_rank - i][start_file - i] == piece_to_move:
+                        no_block = True
+                    else:
+                        no_block = False
+            elif end_rank - start_rank > 0 > end_file - start_file:
+                if board[start_rank + i][start_file - i] != "X":
+                    if board[start_rank + i][start_file - i] == piece_to_move:
+                        no_block = True
+                    else:
+                        no_block = False
+            elif end_rank - start_rank < 0 < end_file - start_file:
+                if board[start_rank - i][start_file + i] != "X":
+                    if board[start_rank - i][start_file + i] == piece_to_move:
+                        no_block = True
+                    else:
+                        no_block = False
+        if not no_block:
+            return False
+
+        if captured:
+            if board[end_rank][end_file] != "X":
+                for piece in pieces:
+                    if board[end_rank][end_file] == piece:
+                        return False
+                board[start_rank][start_file] = "X"
+                board[end_rank][end_file] = piece_to_move
+                return True
+            else:
+                return False
+        else:
+            if board[end_rank][end_file] == "X":
+                board[start_rank][start_file] = "X"
+                board[end_rank][end_file] = piece_to_move
+                return True
+            else:
+                return False
+    else:
+        return False
+
+
+def move_rook(start_rank, end_rank, start_file, end_file, piece_to_move, captured):
+    global board, size, pieces
+    if ((abs(end_rank - start_rank) > 0 and abs(end_file - start_file) == 0) or
+            (abs(end_file - start_file) > 0 and abs(end_rank - start_rank) == 0)):
+
+        # Checks if there is a piece in the path.
+        # up = +=, down = -=, right = =+, left = =-
+        no_block = True
+        if abs(end_rank - start_rank) > 0 and abs(end_file - start_file) == 0:
+            for i in range(abs(end_rank - start_rank)):
+                if end_rank - start_rank > 0:
+                    if board[start_rank + i][start_file] != "X":
+                        if board[start_rank + i][start_file] == piece_to_move:
+                            no_block = True
+                        else:
+                            no_block = False
+                else:
+                    if board[start_rank - i][start_file] != "X":
+                        if board[start_rank - i][start_file] == piece_to_move:
+                            no_block = True
+                        else:
+                            no_block = False
+        elif abs(end_file - start_file) > 0 and abs(end_rank - start_rank) == 0:
+            for i in range(abs(end_file - start_file)):
+                if end_file - start_file > 0:
+                    if board[start_rank][start_file + i] != "X":
+                        if board[start_rank][start_file + i] == piece_to_move:
+                            no_block = True
+                        else:
+                            no_block = False
+                else:
+                    if board[start_rank][start_file - i] != "X":
+                        if board[start_rank][start_file - i] == piece_to_move:
+                            no_block = True
+                        else:
+                            no_block = False
+        if not no_block:
+            return False
+
+        if captured:
+            if board[end_rank][end_file] != "X":
+                for piece in pieces:
+                    if board[end_rank][end_file] == piece:
+                        return False
+                board[start_rank][start_file] = "X"
+                board[end_rank][end_file] = piece_to_move
+                return True
+            else:
+                return False
+        else:
+            if board[end_rank][end_file] == "X":
+                board[start_rank][start_file] = "X"
+                board[end_rank][end_file] = piece_to_move
+                return True
+            else:
+                return False
+    else:
+        return False
+
+
+def move_queen(start_rank, end_rank, start_file, end_file, piece_to_move, captured):
+    if abs(end_rank - start_rank) == abs(end_file - start_file):
+        return move_bishop(start_rank, end_rank, start_file, end_file, piece_to_move, captured)
+    elif ((abs(end_rank - start_rank) > 0 and abs(end_file - start_file) == 0) or
+            (abs(end_file - start_file) > 0 and abs(end_rank - start_rank) == 0)):
+        return move_rook(start_rank, end_rank, start_file, end_file, piece_to_move, captured)
+    else:
+        return False
 
 
 def invalid():
@@ -523,8 +284,6 @@ while game_is_on:
     valid = True
     promotion = False
     can_breakout = False
-
-    promo = None
 
     # Gets a move from the player, which must be in algebraic notation.
     move = input("White to move: ")
@@ -561,6 +320,8 @@ while game_is_on:
                     if 1 <= i <= 4:
                         if promo == piece:
                             promotion = True
+            else:
+                promo = None
 
         # Checks the length of non-promotion moves.
         if not promotion:
@@ -625,6 +386,7 @@ while game_is_on:
                     start_file = count
                     if not captured:
                         end_rank = int(move[1]) - 1
+                        end_file = start_file
             else:
                 if letter == move[1]:
                     end_file = count
@@ -641,11 +403,7 @@ while game_is_on:
                 break
             elif piece_to_move == "P":
                 if board[r][start_file] == "P":
-                    if captured:
-                        valid = capture(r, end_rank, start_file, end_file, piece_to_move, promo)
-                    else:
-                        valid = move_piece(r, end_rank, start_file, start_file, piece_to_move, promo)
-
+                    valid = move_pawn(r, end_rank, start_file, end_file, piece_to_move, captured, promo)
                     if valid:
                         break
                     elif r == 7:
@@ -653,34 +411,22 @@ while game_is_on:
 
             for f in range(size):
                 if board[r][f] == "K" and piece_to_move == "K":
-                    if captured:
-                        valid = capture(r, end_rank, f, end_file, piece_to_move, promo)
-                    else:
-                        valid = move_piece(r, end_rank, f, end_file, piece_to_move, promo)
+                    valid = move_king(r, end_rank, f, end_file, piece_to_move, captured)
                     if valid:
                         can_breakout = True
                         break
                 elif board[r][f] == "B" and piece_to_move == "B":
-                    if captured:
-                        valid = capture(r, end_rank, f, end_file, piece_to_move, promo)
-                    else:
-                        valid = move_piece(r, end_rank, f, end_file, piece_to_move, promo)
+                    valid = move_bishop(r, end_rank, f, end_file, piece_to_move, captured)
                     if valid:
                         can_breakout = True
                         break
                 elif board[r][f] == "R" and piece_to_move == "R":
-                    if captured:
-                        valid = capture(r, end_rank, f, end_file, piece_to_move, promo)
-                    else:
-                        valid = move_piece(r, end_rank, f, end_file, piece_to_move, promo)
+                    valid = move_rook(r, end_rank, f, end_file, piece_to_move, captured)
                     if valid:
                         can_breakout = True
                         break
                 elif board[r][f] == "Q" and piece_to_move == "Q":
-                    if captured:
-                        valid = capture(r, end_rank, f, end_file, piece_to_move, promo)
-                    else:
-                        valid = move_piece(r, end_rank, f, end_file, piece_to_move, promo)
+                    valid = move_queen(r, end_rank, f, end_file, piece_to_move, captured)
                     if valid:
                         can_breakout = True
                         break
