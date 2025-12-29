@@ -135,6 +135,38 @@ def move_king(start_rank, end_rank, start_file, end_file, piece_to_move, capture
         return False
 
 
+def move_knight(start_rank, end_rank, start_file, end_file, piece_to_move, captured):
+    global board, size, pieces
+    valid = False
+    if abs(end_rank - start_rank) == 2:
+        if abs(end_file - start_file) == 1:
+            valid = True
+    if abs(end_file - start_file) == 2:
+        if abs(end_rank - start_rank) == 1:
+            valid = True
+
+    if valid:
+        if captured:
+            if board[end_rank][end_file] != "X":
+                for piece in pieces:
+                    if board[end_rank][end_file] == piece:
+                        return False
+                board[start_rank][start_file] = "X"
+                board[end_rank][end_file] = piece_to_move
+                return True
+            else:
+                return False
+        else:
+            if board[end_rank][end_file] == "X":
+                board[start_rank][start_file] = "X"
+                board[end_rank][end_file] = piece_to_move
+                return True
+            else:
+                return False
+    else:
+        return False
+
+
 def move_bishop(start_rank, end_rank, start_file, end_file, piece_to_move, captured):
     global board, size, pieces
     if abs(end_rank - start_rank) == abs(end_file - start_file):
@@ -412,6 +444,11 @@ while game_is_on:
             for f in range(size):
                 if board[r][f] == "K" and piece_to_move == "K":
                     valid = move_king(r, end_rank, f, end_file, piece_to_move, captured)
+                    if valid:
+                        can_breakout = True
+                        break
+                elif board[r][f] == "N" and piece_to_move == "N":
+                    valid = move_knight(r, end_rank, f, end_file, piece_to_move, captured)
                     if valid:
                         can_breakout = True
                         break
