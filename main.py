@@ -108,9 +108,11 @@ def promote(piece, end_rank, end_file):
         board[end_rank][end_file] = promote_to
 
 
-def move_king(start_rank, end_rank, start_file, end_file, piece_to_move, captured):
+def move_king(start_rank, end_rank, start_file, end_file, piece_to_move, captured, castled_ks, castled_qs):
     global board, size, pieces
-    if start_rank + 1 == end_rank or start_rank - 1 == end_rank or start_rank == end_rank:
+    if castled_ks or castled_qs:
+        return castle(castled_ks, castled_qs, start_rank, start_file)
+    elif start_rank + 1 == end_rank or start_rank - 1 == end_rank or start_rank == end_rank:
         if start_file + 1 == end_file or start_file - 1 == end_file or start_file == end_file:
             if captured:
                 if board[end_rank][end_file] != "X":
@@ -131,6 +133,39 @@ def move_king(start_rank, end_rank, start_file, end_file, piece_to_move, capture
                     return False
         else:
             return False
+    else:
+        return False
+
+
+def castle(castled_ks, castled_qs, start_rank, start_file):
+    if castled_ks:
+        for i in range(abs(start_file - start_file + 3) - 2):
+            if board[start_rank][start_file + i] != "X":
+                if board[start_rank][start_file + i] == piece_to_move:
+                    no_block = True
+                else:
+                    return False
+
+        board[start_rank][start_file] = "X"
+        board[start_rank][start_file + 2] = "K"
+
+        board[start_rank][start_file + 3] = "X"
+        board[start_rank][start_file + 1] = "R"
+        return True
+    elif castled_qs:
+        for i in range(abs(start_file - start_file + 4) - 2):
+            if board[start_rank][start_file - i] != "X":
+                if board[start_rank][start_file - i] == piece_to_move:
+                    no_block = True
+                else:
+                    return False
+
+        board[start_rank][start_file] = "X"
+        board[start_rank][start_file - 2] = "K"
+
+        board[start_rank][start_file - 4] = "X"
+        board[start_rank][start_file - 1] = "R"
+        return True
     else:
         return False
 
@@ -308,14 +343,19 @@ show_board(board, size)
 letters = ["a", "b", "c", "d", "e", "f", "g", "h"]
 pieces = ["K", "Q", "R", "B", "N", "P"]
 
+king_has_moved = False
+
 game_is_on = True
 while game_is_on:
     value_err = False
     can_show_board = True
     captured = False
     valid = True
-    promotion = False
     can_breakout = False
+
+    promoted = False
+    castled_ks = False
+    castled_qs = False
 
     # Gets a move from the player, which must be in algebraic notation.
     move = input("White to move: ")
@@ -338,25 +378,25 @@ while game_is_on:
             if len(move) > 2:
                 if move[1] == "x" and len(move) > 4:
                     try:
-                        promo = move[5].upper()
+                        promotion = move[5].upper()
                     except IndexError:
-                        promo = move[4].upper()
+                        promotion = move[4].upper()
                 elif move[1] != "x":
                     try:
-                        promo = move[2].upper()
+                        promotion = move[2].upper()
                     except IndexError:
-                        promo = move[3].upper()
+                        promotion = move[3].upper()
                 i = -1
                 for piece in pieces:
                     i += 1
                     if 1 <= i <= 4:
-                        if promo == piece:
-                            promotion = True
+                        if promotion == piece:
+                            promoted = True
             else:
-                promo = None
+                promotion = None
 
         # Checks the length of non-promotion moves.
-        if not promotion:
+        if not promoted:
             if piece_to_move == "P":
                 if len(move) < 2:
                     valid = False
@@ -365,69 +405,83 @@ while game_is_on:
                     valid = False
 
     if valid:
-        # Checks for a capture.
-        if move[1] == "x":
-            if len(move) == 4 or promotion:
-                captured = True
-        else:
-            # Checks the length of non-capturing and non-promotion moves.
-            if piece_to_move != "P":
-                if len(move) > 3:
-                    valid = False
-            elif not promotion:
-                if len(move) > 2:
-                    valid = False
+        if not king_has_moved:
+            if move == "O-O":
+                castled_ks = True
+                piece_to_move = "K"
+            if move == "O-O-O":
+                castled_qs = True
+                piece_to_move = "K"
 
-        # Checks if the end position has a valid number in it.
-        try:
+    if valid:
+        if not castled_ks and not castled_qs:
+            # Checks for a capture.
+            if move[1] == "x":
+                if len(move) == 4 or promoted:
+                    captured = True
+            else:
+                # Checks the length of non-capturing and non-promotion moves.
+                if piece_to_move != "P":
+                    if len(move) > 3:
+                        valid = False
+                elif not promoted:
+                    if len(move) > 2:
+                        valid = False
+
+            # Checks if the end position has a valid number in it.
+            try:
+                if captured:
+                    int(move[3])
+                    if int(move[3]) > 8:
+                        valid = False
+                else:
+                    if piece_to_move == "P":
+                        int(move[1])
+                        if int(move[1]) > 8:
+                            valid = False
+                    else:
+                        int(move[2])
+                        if int(move[2]) > 8:
+                            valid = False
+            except ValueError:
+                valid = False
+
+            # Checks if the end position has a valid letter in it.
             if captured:
-                int(move[3])
-                if int(move[3]) > 8:
+                if move[2] not in letters:
                     valid = False
             else:
                 if piece_to_move == "P":
-                    int(move[1])
-                    if int(move[1]) > 8:
+                    if move[0] not in letters:
                         valid = False
                 else:
-                    int(move[2])
-                    if int(move[2]) > 8:
+                    if move[1] not in letters:
                         valid = False
-        except ValueError:
-            valid = False
-
-        # Checks if the end position has a valid letter in it.
-        if captured:
-            if move[2] not in letters:
-                valid = False
-        else:
-            if piece_to_move == "P":
-                if move[0] not in letters:
-                    valid = False
-            else:
-                if move[1] not in letters:
-                    valid = False
 
     # Finds the end pos of a piece w/ or w/o a start pos.
     if valid:
         count = -1
-        for letter in letters:
-            count += 1
-            if piece_to_move == "P":
-                if letter == move[0]:
-                    start_file = count
-                    if not captured:
-                        end_rank = int(move[1]) - 1
-                        end_file = start_file
-            else:
-                if letter == move[1]:
-                    end_file = count
-                    end_rank = int(move[2]) - 1
+        if not castled_ks and not castled_qs:
+            for letter in letters:
+                count += 1
+                if piece_to_move == "P":
+                    if letter == move[0]:
+                        start_file = count
+                        if not captured:
+                            end_rank = int(move[1]) - 1
+                            end_file = start_file
+                else:
+                    if letter == move[1]:
+                        end_file = count
+                        end_rank = int(move[2]) - 1
 
-            if captured:
-                if letter == move[2]:
-                    end_file = count
-                    end_rank = int(move[3]) - 1
+                if captured:
+                    if letter == move[2]:
+                        end_file = count
+                        end_rank = int(move[3]) - 1
+        else:
+            end_file = None
+            end_rank = None
 
         # Moves pieces.
         for r in range(size):
@@ -435,7 +489,7 @@ while game_is_on:
                 break
             elif piece_to_move == "P":
                 if board[r][start_file] == "P":
-                    valid = move_pawn(r, end_rank, start_file, end_file, piece_to_move, captured, promo)
+                    valid = move_pawn(r, end_rank, start_file, end_file, piece_to_move, captured, promotion)
                     if valid:
                         break
                     elif r == 7:
@@ -443,8 +497,9 @@ while game_is_on:
 
             for f in range(size):
                 if board[r][f] == "K" and piece_to_move == "K":
-                    valid = move_king(r, end_rank, f, end_file, piece_to_move, captured)
+                    valid = move_king(r, end_rank, f, end_file, piece_to_move, captured, castled_ks, castled_qs)
                     if valid:
+                        king_has_moved = True
                         can_breakout = True
                         break
                 elif board[r][f] == "N" and piece_to_move == "N":
