@@ -418,18 +418,24 @@ while game_is_on:
     print()
 
     if player == "black":
-        move = move.lower()
+        candidate = move[0].lower()
+    else:
+        candidate = move[0]
 
     # Checks for the piece being moved.
     try:
         for piece in pieces:
-            if move[0] == piece and move[1] in letters:
+            if candidate == piece and move[1] in letters:
                 piece_to_move = piece
                 break
             elif piece == pieces[5]:
                 piece_to_move = piece
     except IndexError:
         valid = False
+
+    if piece_to_move != pieces[5]:
+        if move[0] != move[0].upper():
+            valid = False
 
     if valid:
         # Checks for a promotion (if specified in the move).
@@ -474,10 +480,10 @@ while game_is_on:
                     piece_to_move = pieces[0]
         else:
             if not b_king_has_moved:
-                if move == "o-o":
+                if move == "O-O":
                     castled_ks = True
                     piece_to_move = pieces[0]
-                if move == "o-o-o":
+                if move == "O-O-O":
                     castled_qs = True
                     piece_to_move = pieces[0]
 
