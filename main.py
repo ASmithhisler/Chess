@@ -47,10 +47,15 @@ def set_up_board(board, size):
                         board[r][c] = "p"
 
 
-def show_board(board, size):
-    for r in range(size, 0, -1):
-        print(f"[{r}] {board[r - 1]}")
-    print("[+]  [a]  [b]  [c]  [d]  [e]  [f]  [g]  [h] ")
+def show_board(board, size, player):
+    if player == "white":
+        for r in range(size, 0, -1):
+            print(f"[{r}] {board[r - 1]}")
+        print("[+]  [a]  [b]  [c]  [d]  [e]  [f]  [g]  [h] ")
+    else:
+        for r in range(size):
+            print(f"[{r + 1}] {board[r]}")
+        print("[+]  [a]  [b]  [c]  [d]  [e]  [f]  [g]  [h] ")
 
 
 def check_pos(piece_to_move, captured, letters):
@@ -158,7 +163,7 @@ def promote(piece, end_rank, end_file):
 def move_king(start_rank, end_rank, start_file, end_file, piece_to_move, captured, castled_ks, castled_qs):
     global board, size, pieces
     if castled_ks or castled_qs:
-        return castle(castled_ks, castled_qs, start_rank, start_file)
+        return castle(castled_ks, castled_qs, start_rank, start_file, piece_to_move)
     elif start_rank + 1 == end_rank or start_rank - 1 == end_rank or start_rank == end_rank:
         if start_file + 1 == end_file or start_file - 1 == end_file or start_file == end_file:
             if captured:
@@ -184,7 +189,8 @@ def move_king(start_rank, end_rank, start_file, end_file, piece_to_move, capture
         return False
 
 
-def castle(castled_ks, castled_qs, start_rank, start_file):
+def castle(castled_ks, castled_qs, start_rank, start_file, piece_to_move):
+    global pieces
     if castled_ks:
         for i in range(abs(start_file - start_file + 3) - 2):
             if board[start_rank][start_file + i] != "X":
@@ -192,10 +198,10 @@ def castle(castled_ks, castled_qs, start_rank, start_file):
                     return False
 
         board[start_rank][start_file] = "X"
-        board[start_rank][start_file + 2] = "K"
+        board[start_rank][start_file + 2] = piece_to_move
 
         board[start_rank][start_file + 3] = "X"
-        board[start_rank][start_file + 1] = "R"
+        board[start_rank][start_file + 1] = pieces[2]
         return True
     elif castled_qs:
         for i in range(abs(start_file - start_file + 4) - 2):
@@ -204,10 +210,10 @@ def castle(castled_ks, castled_qs, start_rank, start_file):
                     return False
 
         board[start_rank][start_file] = "X"
-        board[start_rank][start_file - 2] = "K"
+        board[start_rank][start_file - 2] = piece_to_move
 
         board[start_rank][start_file - 4] = "X"
-        board[start_rank][start_file - 1] = "R"
+        board[start_rank][start_file - 1] = pieces[2]
         return True
     else:
         return False
@@ -380,14 +386,15 @@ board = []
 size = 8
 set_up_board(board, size)
 
-# Displays the board.
-show_board(board, size)
-
 letters = ["a", "b", "c", "d", "e", "f", "g", "h"]
 
 player = "white"
 
-king_has_moved = False
+# Displays the board.
+show_board(board, size, player)
+
+w_king_has_moved = False
+b_king_has_moved = False
 
 game_is_on = True
 while game_is_on:
@@ -457,13 +464,22 @@ while game_is_on:
                     valid = False
 
     if valid:
-        if not king_has_moved:
-            if move == "O-O":
-                castled_ks = True
-                piece_to_move = pieces[0]
-            if move == "O-O-O":
-                castled_qs = True
-                piece_to_move = pieces[0]
+        if player == "white":
+            if not w_king_has_moved:
+                if move == "O-O":
+                    castled_ks = True
+                    piece_to_move = pieces[0]
+                if move == "O-O-O":
+                    castled_qs = True
+                    piece_to_move = pieces[0]
+        else:
+            if not b_king_has_moved:
+                if move == "o-o":
+                    castled_ks = True
+                    piece_to_move = pieces[0]
+                if move == "o-o-o":
+                    castled_qs = True
+                    piece_to_move = pieces[0]
 
     if valid:
         if not castled_ks and not castled_qs:
@@ -523,7 +539,10 @@ while game_is_on:
                 if board[r][f] == pieces[0] and piece_to_move == pieces[0]:
                     valid = move_king(r, end_rank, f, end_file, piece_to_move, captured, castled_ks, castled_qs)
                     if valid:
-                        king_has_moved = True
+                        if player == "white":
+                            w_king_has_moved = True
+                        else:
+                            b_king_has_moved = True
                         can_breakout = True
                         break
                 elif board[r][f] == pieces[4] and piece_to_move == pieces[4]:
@@ -561,4 +580,4 @@ while game_is_on:
 
     # Displays the board.
     if can_show_board:
-        show_board(board, size)
+        show_board(board, size, player)
