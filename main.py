@@ -1,4 +1,5 @@
 import operator
+from importlib.metadata import pass_none
 
 
 def set_up_board(board, size):
@@ -57,39 +58,6 @@ def show_board(board, size, player, flip_board):
         for r in range(size, 0, -1):
             print(f"[{r}] {board[r - 1]}")
         print("[+]  [a]  [b]  [c]  [d]  [e]  [f]  [g]  [h] ")
-
-
-def check_pos(piece_to_move, captured, letters, pieces):
-    # Checks if the position has a valid number in it.
-    try:
-        if captured:
-            int(move[3])
-            if int(move[3]) > 8:
-                return False
-        else:
-            if piece_to_move == pieces[5]:
-                int(move[1])
-                if int(move[1]) > 8:
-                    return False
-            else:
-                int(move[2])
-                if int(move[2]) > 8:
-                    return False
-    except ValueError:
-        return False
-
-    # Checks if the position has a valid letter in it.
-    if captured:
-        if move[2] not in letters:
-            return False
-    else:
-        if piece_to_move == pieces[5]:
-            if move[0] not in letters:
-                return False
-        else:
-            if move[1] not in letters:
-                return False
-    return True
 
 
 def move_pawn(start_rank, end_rank, start_file, end_file, piece_to_move, captured, promo, pieces, player):
@@ -216,6 +184,132 @@ def castle(castled_ks, castled_qs, start_rank, start_file, piece_to_move, pieces
         return True
     else:
         return False
+
+
+def checks(pieces, opp_pieces, player):
+    global board, size
+    r = 0
+    for row in board:
+        f = 0
+        for tile in row:
+            if tile == pieces[0]:
+                rank = r
+                file = f
+                break
+            f += 1
+        r += 1
+
+    blocked_up_right = False; blocked_down_left = False; blocked_up_left = False; blocked_down_right = False
+    for i in range(1, size):
+        if rank + i < 8 and file + i < 8 and not blocked_up_right:
+            if board[rank + i][file + i] != "X":
+                if (board[rank + 1][file + 1] == opp_pieces[0] or board[rank + i][file + i] == opp_pieces[1] or
+                        board[rank + i][file + i] == opp_pieces[3]):
+                    return True
+                else:
+                    blocked_up_right = True
+
+                if player == "white":
+                    if board[rank + 1][file + 1] == opp_pieces[5]:
+                        return True
+        if rank - i >= 0 and file - i >= 0 and not blocked_down_left:
+            if board[rank - i][file - i] != "X":
+                if (board[rank - 1][file - 1] == opp_pieces[0] or board[rank - i][file - i] == opp_pieces[1] or
+                        board[rank - i][file - i] == opp_pieces[3]):
+                    return True
+                else:
+                    blocked_down_left = True
+
+                if player == "black":
+                    if board[rank - 1][file - 1] == opp_pieces[5]:
+                        return True
+        if rank + i < 8 and file - i >= 0 and not blocked_up_left:
+            if board[rank + i][file - i] != "X":
+                if (board[rank + 1][file - 1] == opp_pieces[0] or board[rank + i][file - i] == opp_pieces[1] or
+                        board[rank + i][file - i] == opp_pieces[3]):
+                    return True
+                else:
+                    blocked_up_left = True
+
+                if player == "white":
+                    if board[rank + 1][file - 1] == opp_pieces[5]:
+                        return True
+        if rank - i >= 0 and file + i < 8 and not blocked_down_right:
+            if board[rank - i][file + i] != "X":
+                if (board[rank - 1][file + 1] == opp_pieces[0] or board[rank - i][file + i] == opp_pieces[1] or
+                        board[rank - i][file + i] == opp_pieces[3]):
+                    return True
+                else:
+                    blocked_down_right = True
+
+                if player == "black":
+                    if board[rank - 1][file + 1] == opp_pieces[5]:
+                        return True
+
+    blocked_up = False; blocked_down = False; blocked_right = False; blocked_left = False
+    for i in range(1, size):
+        if rank + i < 8 and not blocked_up:
+            if board[rank + i][file] != "X":
+                if (board[rank + 1][file] == opp_pieces[0] or board[rank + i][file] == opp_pieces[1] or
+                        board[rank + i][file] == opp_pieces[2]):
+                    return True
+                else:
+                    blocked_up = True
+        if rank - i >= 0 and not blocked_down:
+            if board[rank - i][file] != "X":
+                if (board[rank - 1][file] == opp_pieces[0] or board[rank - i][file] == opp_pieces[1] or
+                        board[rank - i][file] == opp_pieces[2]):
+                    return True
+                else:
+                    blocked_down = True
+        if file + i < 8 and not blocked_right:
+            if board[rank][file + i] != "X":
+                if (board[rank][file + i] == opp_pieces[0] or board[rank][file + i] == opp_pieces[1] or
+                        board[rank][file + i] == opp_pieces[2]):
+                    return True
+                else:
+                    blocked_right = True
+        if file - i >= 0 and not blocked_left:
+            if board[rank][file - i] != "X":
+                if (board[rank][file - i] == opp_pieces[0] or board[rank][file - i] == opp_pieces[1] or
+                        board[rank][file - i] == opp_pieces[2]):
+                    return True
+                else:
+                    blocked_left = True
+
+    if rank + 2 < 8:
+        if file + 1 < 8:
+            if board[rank + 2][file + 1] == opp_pieces[4]:
+                return True
+        if file - 1 >= 0:
+            if board[rank + 2][file - 1] == opp_pieces[4]:
+                return True
+
+    if rank - 2 >= 0:
+        if file + 1 < 8:
+            if board[rank - 2][file + 1] == opp_pieces[4]:
+                return True
+        if file - 1 >= 0:
+            if board[rank - 2][file - 1] == opp_pieces[4]:
+                return True
+
+    if file + 2 < 8:
+        if rank + 1 < 8:
+            if board[rank + 1][file + 2] == opp_pieces[4]:
+                return True
+        if rank - 1 >= 0:
+            if board[rank - 1][file + 2] == opp_pieces[4]:
+                return True
+
+    if file - 2 >= 0:
+        if rank + 1 < 8:
+            if board[rank + 1][file - 2] == opp_pieces[4]:
+                return True
+        if rank - 1 >= 0:
+            if board[rank - 1][file - 2] == opp_pieces[4]:
+                return True
+
+    return False
 
 
 def move_knight(start_rank, end_rank, start_file, end_file, piece_to_move, captured, pieces):
@@ -370,14 +464,14 @@ def move_queen(start_rank, end_rank, start_file, end_file, piece_to_move, captur
     if abs(end_rank - start_rank) == abs(end_file - start_file):
         return move_bishop(start_rank, end_rank, start_file, end_file, piece_to_move, captured, pieces)
     elif ((abs(end_rank - start_rank) > 0 and abs(end_file - start_file) == 0) or
-            (abs(end_file - start_file) > 0 and abs(end_rank - start_rank) == 0)):
+          (abs(end_file - start_file) > 0 and abs(end_rank - start_rank) == 0)):
         return move_rook(start_rank, end_rank, start_file, end_file, piece_to_move, captured, pieces)
     else:
         return False
 
 
-def invalid():
-    print("Invalid move!")
+def invalid(message):
+    print(message)
     return False
 
 
@@ -415,15 +509,20 @@ while game_is_on:
 
     if player == "white":
         pieces = ["K", "Q", "R", "B", "N", "P"]
+        opp_pieces = ["k", "q", "r", "b", "n", "p"]
     else:
         pieces = ["k", "q", "r", "b", "n", "p"]
+        opp_pieces = ["K", "Q", "R", "B", "N", "P"]
 
     # Gets a move from the player, which must be in algebraic notation.
     move = input(f"{player.capitalize()} to move: ")
     print()
 
     if player == "black":
-        candidate = move[0].lower()
+        if move[0] != move[0].lower():
+            candidate = move[0].lower()
+        else:
+            candidate = "x"
     else:
         candidate = move[0]
 
@@ -507,7 +606,35 @@ while game_is_on:
                     if len(move) > 2:
                         valid = False
 
-            valid = check_pos(piece_to_move, captured, letters, pieces)
+            # Checks if the position has a valid number in it.
+            try:
+                if captured:
+                    int(move[3])
+                    if int(move[3]) > 8:
+                        valid = False
+                else:
+                    if piece_to_move == pieces[5]:
+                        int(move[1])
+                        if int(move[1]) > 8:
+                            valid = False
+                    else:
+                        int(move[2])
+                        if int(move[2]) > 8:
+                            valid = False
+            except ValueError:
+                valid = False
+
+            # Checks if the position has a valid letter in it.
+            if captured:
+                if move[2] not in letters:
+                    valid = False
+            else:
+                if piece_to_move == pieces[5]:
+                    if move[0] not in letters:
+                        valid = False
+                else:
+                    if move[1] not in letters:
+                        valid = False
 
     # Finds the end pos of a piece w/ or w/o a start pos.
     if valid:
@@ -540,13 +667,18 @@ while game_is_on:
                 break
             elif piece_to_move == pieces[5]:
                 if board[r][start_file] == pieces[5]:
-                    valid = move_pawn(r, end_rank, start_file, end_file, piece_to_move, captured, promotion, pieces, player)
+                    valid = move_pawn(r, end_rank, start_file, end_file, piece_to_move, captured, promotion, pieces,
+                                      player)
                     if valid:
+                        s_rank = r
+                        s_file = start_file
                         break
                     elif r == 7:
                         valid = False
 
             for f in range(size):
+                s_rank = r
+                s_file = f
                 if board[r][f] == pieces[0] and piece_to_move == pieces[0]:
                     valid = move_king(r, end_rank, f, end_file, piece_to_move, captured, castled_ks, castled_qs, pieces)
                     if valid:
@@ -580,9 +712,18 @@ while game_is_on:
                 if r == 7:
                     valid = False
 
+    if valid:
+        checked = checks(pieces, opp_pieces, player)
+    else:
+        checked = False
+
     # Checks for illegal moves.
     if not valid:
-        can_show_board = invalid()
+        can_show_board = invalid("Invalid move!")
+    elif checked:
+        board[s_rank][s_file] = piece_to_move
+        board[end_rank][end_file] = "X"
+        can_show_board = invalid("You are in check!")
     else:
         if player == "white":
             player = "black"
