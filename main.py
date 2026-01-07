@@ -661,6 +661,9 @@ while game_is_on:
             end_file = None
             end_rank = None
 
+        if captured:
+            captured_piece = board[end_rank][end_file]
+
         # Moves pieces.
         for r in range(size):
             if can_breakout:
@@ -723,6 +726,8 @@ while game_is_on:
     elif checked:
         board[s_rank][s_file] = piece_to_move
         board[end_rank][end_file] = "X"
+        if captured:
+            board[end_rank][end_file] = captured_piece
         can_show_board = invalid("You are in check!")
     else:
         if player == "white":
