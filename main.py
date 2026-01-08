@@ -1,5 +1,4 @@
 import operator
-from importlib.metadata import pass_none
 
 
 def set_up_board(board, size):
@@ -186,18 +185,19 @@ def castle(castled_ks, castled_qs, start_rank, start_file, piece_to_move, pieces
         return False
 
 
-def checks(pieces, opp_pieces, player):
+def checks(pieces, opp_pieces, player, rank, file):
     global board, size
-    r = 0
-    for row in board:
-        f = 0
-        for tile in row:
-            if tile == pieces[0]:
-                rank = r
-                file = f
-                break
-            f += 1
-        r += 1
+    if rank == -1 and file == -1:
+        r = 0
+        for row in board:
+            f = 0
+            for tile in row:
+                if tile == pieces[0]:
+                    rank = r
+                    file = f
+                    break
+                f += 1
+            r += 1
 
     blocked_up_right = False; blocked_down_left = False; blocked_up_left = False; blocked_down_right = False
     for i in range(1, size):
@@ -310,6 +310,102 @@ def checks(pieces, opp_pieces, player):
                 return True
 
     return False
+
+
+def checkmate(pieces, opp_pieces, player):
+    global board, size
+    r = 0
+    for row in board:
+        f = 0
+        for tile in row:
+            if tile == pieces[0]:
+                rank = r
+                file = f
+                break
+            f += 1
+        r += 1
+
+    if rank + 1 < 8:
+        occupied_up = False
+        if board[rank + 1][file] == "X":
+            occupied_up = checks(pieces, opp_pieces, player, (rank + 1), file)
+        else:
+            occupied_up = True
+    else:
+        occupied_up = True
+
+    if rank + 1 < 8 and file + 1 < 8:
+        occupied_up_right = False
+        if board[rank + 1][file + 1] == "X":
+            occupied_up_right = checks(pieces, opp_pieces, player, (rank + 1), (file + 1))
+        else:
+            occupied_up_right = True
+    else:
+        occupied_up_right = True
+
+    if file + 1 < 8:
+        occupied_right = False
+        if board[rank][file + 1] == "X":
+            occupied_right = checks(pieces, opp_pieces, player, rank, (file + 1))
+        else:
+            occupied_right = True
+    else:
+        occupied_right = True
+
+    if rank - 1 >= 0 and file + 1 < 8:
+        occupied_down_right = False
+        if board[rank - 1][file + 1] == "X":
+            occupied_down_right = checks(pieces, opp_pieces, player, (rank - 1), (file + 1))
+        else:
+            occupied_down_right = True
+    else:
+        occupied_down_right = True
+
+    if rank - 1 >= 0:
+        occupied_down = False
+        if board[rank - 1][file] == "X":
+            occupied_down = checks(pieces, opp_pieces, player, (rank - 1), file)
+        else:
+            occupied_down = True
+    else:
+        occupied_down = True
+
+    if rank - 1 >= 0 and file - 1 >= 0:
+        occupied_down_left = False
+        if board[rank - 1][file - 1] == "X":
+            occupied_down_left = checks(pieces, opp_pieces, player, (rank - 1), (file - 1))
+        else:
+            occupied_down_left = True
+    else:
+        occupied_down_left = True
+
+    if file - 1 >= 0:
+        occupied_left = False
+        if board[rank][file - 1] == "X":
+            occupied_left = checks(pieces, opp_pieces, player, rank, (file - 1))
+        else:
+            occupied_left = True
+    else:
+        occupied_left = True
+
+    if rank + 1 < 8 and file - 1 >= 0:
+        occupied_up_left = False
+        if board[rank + 1][file - 1] == "X":
+            occupied_up_left = checks(pieces, opp_pieces, player, (rank + 1), (file - 1))
+        else:
+            occupied_up_left = True
+    else:
+        occupied_up_left = True
+
+    if (occupied_up and occupied_up_right and occupied_right and occupied_down_right and
+            occupied_down and occupied_down_left and occupied_left and occupied_up_left):
+        checked = checks(pieces, opp_pieces, player, rank, file)
+        if checked:
+            return True
+        else:
+            return False
+    else:
+        return False
 
 
 def move_knight(start_rank, end_rank, start_file, end_file, piece_to_move, captured, pieces):
@@ -510,9 +606,14 @@ while game_is_on:
     if player == "white":
         pieces = ["K", "Q", "R", "B", "N", "P"]
         opp_pieces = ["k", "q", "r", "b", "n", "p"]
+        opp_player = "black"
     else:
         pieces = ["k", "q", "r", "b", "n", "p"]
         opp_pieces = ["K", "Q", "R", "B", "N", "P"]
+        opp_player = "white"
+
+    if checks(pieces, opp_pieces, player, -1, -1) == True:
+        print("Check!")
 
     # Gets a move from the player, which must be in algebraic notation.
     move = input(f"{player.capitalize()} to move: ")
@@ -716,7 +817,7 @@ while game_is_on:
                     valid = False
 
     if valid:
-        checked = checks(pieces, opp_pieces, player)
+        checked = checks(pieces, opp_pieces, player, -1, -1)
     else:
         checked = False
 
@@ -728,6 +829,12 @@ while game_is_on:
         board[end_rank][end_file] = "X"
         if captured:
             board[end_rank][end_file] = captured_piece
+
+        # mate = checkmate(pieces, opp_pieces, player)
+        # if mate:
+        #     print(f"Checkmate! {opp_player.capitalize()} wins.")
+        #     game_is_on = False
+
         can_show_board = invalid("You are in check!")
     else:
         if player == "white":
@@ -738,19 +845,3 @@ while game_is_on:
     # Displays the board.
     if can_show_board:
         show_board(board, size, player, flip_board)
-
-    w_king = 0
-    b_king = 0
-    for row in board:
-        for square in row:
-            if square == "K":
-                w_king += 1
-            if square == "k":
-                b_king += 1
-
-    if w_king == 0:
-        print("Black is the winner!")
-        game_is_on = False
-    elif b_king == 0:
-        print("White is the winner!")
-        game_is_on = False
