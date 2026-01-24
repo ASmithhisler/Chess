@@ -40,6 +40,36 @@ def set_up_board(board, size):
                     board[row][col] = "k"
 
 
+def check_for_duplicates(move_list, idx):
+    seen, duplicates = set(), set()
+    for legal_move in move_list:
+        if legal_move in seen:
+            duplicates.add(legal_move)
+        else:
+            seen.add(legal_move)
+
+    if list(duplicates):
+        for i, legal_move in enumerate(move_list):
+            if legal_move in duplicates:
+                pos = positions[i]
+                if "x" in list(legal_move):
+                    if idx == 1:
+                        move_list[i] = f"{pos[0].upper()}{pos[idx]}x{letters[pos[4] - 1]}{pos[3]}"
+                    if idx == 2:
+                        move_list[i] = f"{pos[0].upper()}{letters[pos[idx] - 1]}x{letters[pos[4] - 1]}{pos[3]}"
+                    if idx == 3:
+                        move_list[i] = f"{pos[0].upper()}{pos[idx - 2]}{letters[pos[idx - 1] - 1]}x{letters[pos[4] - 1]}{pos[3]}"
+                else:
+                    if idx == 1:
+                        move_list[i] = f"{pos[0].upper()}{pos[idx]}{letters[pos[4] - 1]}{pos[3]}"
+                    if idx == 2:
+                        move_list[i] = f"{pos[0].upper()}{letters[pos[idx] - 1]}{letters[pos[4] - 1]}{pos[3]}"
+                    if idx == 3:
+                        move_list[i] = f"{pos[0].upper()}{pos[idx - 2]}{letters[pos[idx - 1] - 1]}{letters[pos[4] - 1]}{pos[3]}"
+
+    return move_list
+
+
 def show_board(board, size, letters, color):
     # if color == "white":
     #     pass
@@ -411,6 +441,10 @@ while game_is_on:
                                         positions.append([piece[0], piece[1], piece[2], piece[1], piece[2] - 2,
                                                           pos[0], pos[1], pos[2], pos[1], pos[2] + 3])
 
+    legal_moves = check_for_duplicates(legal_moves, 1)
+    legal_moves = check_for_duplicates(legal_moves, 2)
+    legal_moves = check_for_duplicates(legal_moves, 3)
+
     move = input(f"{color.capitalize()} to move: ")
     print()
     if move in legal_moves:
@@ -458,12 +492,12 @@ while game_is_on:
                     if color == "white" and positions[idx][1] == 1 or color == "black" and positions[idx][1] == 8:
                         castle_ks[king_idx][1] = False
 
-        if color == "white":
-            color = "black"
-        else:
-            color = "white"
+        # if color == "white":
+        #     color = "black"
+        # else:
+        #     color = "white"
 
         show_board(board, size, letters, color)
     else:
-        print("Invalid move!")
-        print(legal_moves)
+        print("Illegal move!")
+        print(f"Legal Moves: {legal_moves}")
