@@ -13,8 +13,8 @@ def set_up_board(board, size):
     for row in range(size):
         for col in range(size):
             if row == 0:
-                # if col == 0 or col == 7:
-                #     board[row][col] = "R"
+                if col == 0 or col == 7:
+                    board[row][col] = "R"
                 # if col == 1 or col == 6:
                 #     board[row][col] = "N"
                 # if col == 2 or col == 5:
@@ -86,49 +86,144 @@ def checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares):
     return idx_to_del
 
 
-def check_king_safety(pos, opp_pieces, opp_squares):
+def check_king_safety(pos, opp_pieces, opp_squares, color):
+    blk_u, blk_ur, blk_r, blk_dr, blk_d, blk_dl, blk_l, blk_ul = False, False, False, False, False, False, False, False
     for k in range(1, size):
         if pos[3] + k <= 8:
-            if [pos[3] + k, pos[4]] in opp_squares:
-                if board[pos[3] + k - 1][pos[4] - 1] == opp_pieces[3] or \
-                        board[pos[3] + k - 1][pos[4] - 1] == opp_pieces[4]:
-                    return True
+            rank, file = pos[3] + k, pos[4]
+            if [rank, file] in opp_squares and not blk_u:
+                if board[rank - 1][file - 1] == opp_pieces[3] or \
+                        board[rank - 1][file - 1] == opp_pieces[4]:
+                    return [True, "u"]
+                else:
+                    blk_u = True
         if pos[3] + k <= 8 and pos[4] + k <= 8:
-            if [pos[3] + k, pos[4] + k] in opp_squares:
-                if board[pos[3] + k - 1][pos[4] + k - 1] == opp_pieces[2] or \
-                        board[pos[3] + k - 1][pos[4] + k - 1] == opp_pieces[4]:
-                    return True
+            rank, file = pos[3] + k, pos[4] + k
+            if [rank, file] in opp_squares and not blk_ur:
+                if board[rank - 1][file - 1] == opp_pieces[2] or \
+                        board[rank - 1][file - 1] == opp_pieces[4]:
+                    return [True, "ur"]
+                else:
+                    blk_ur = True
         if pos[4] + k <= 8:
-            if [pos[3], pos[4] + k] in opp_squares:
-                if board[pos[3] - 1][pos[4] + k - 1] == opp_pieces[3] or \
-                        board[pos[3] - 1][pos[4] + k - 1] == opp_pieces[4]:
-                    return True
+            rank, file = pos[3], pos[4] + k
+            if [rank, file] in opp_squares and not blk_r:
+                if board[rank - 1][file - 1] == opp_pieces[3] or \
+                        board[rank - 1][file - 1] == opp_pieces[4]:
+                    return [True, "r"]
+                else:
+                    blk_r = True
         if pos[3] - k > 0 and pos[4] + k <= 8:
-            if [pos[3] - k, pos[4] + k] in opp_squares:
-                if board[pos[3] - k - 1][pos[4] + k - 1] == opp_pieces[2] or \
-                        board[pos[3] - k - 1][pos[4] + k - 1] == opp_pieces[4]:
-                    return True
+            rank, file = pos[3] - k, pos[4] + k
+            if [rank, file] in opp_squares and not blk_dr:
+                if board[rank - 1][file - 1] == opp_pieces[2] or \
+                        board[rank - 1][file - 1] == opp_pieces[4]:
+                    return [True, "dr"]
+                else:
+                    blk_dr = True
         if pos[3] - k > 0:
-            if [pos[3] - k, pos[4]] in opp_squares:
-                if board[pos[3] - k - 1][pos[4] - 1] == opp_pieces[3] or \
-                        board[pos[3] - k - 1][pos[4] - 1] == opp_pieces[4]:
-                    return True
+            rank, file = pos[3] - k, pos[4]
+            if [rank, file] in opp_squares and not blk_d:
+                if board[rank - 1][file - 1] == opp_pieces[3] or \
+                        board[rank - 1][file - 1] == opp_pieces[4]:
+                    return [True, "d"]
+                else:
+                    blk_d = True
         if pos[3] - k > 0 and pos[4] - k > 0:
-            if [pos[3] - k, pos[4] - k] in opp_squares:
-                if board[pos[3] - k - 1][pos[4] - k - 1] == opp_pieces[2] or \
-                        board[pos[3] - k - 1][pos[4] - k - 1] == opp_pieces[4]:
-                    return True
+            rank, file = pos[3] - k, pos[4] - k
+            if [rank, file] in opp_squares and not blk_dl:
+                if board[rank - 1][file - 1] == opp_pieces[2] or \
+                        board[rank - 1][file - 1] == opp_pieces[4]:
+                    return [True, "dl"]
+                else:
+                    blk_dl = True
         if pos[4] - k > 0:
-            if [pos[3], pos[4] - k] in opp_squares:
-                if board[pos[3] - 1][pos[4] - k - 1] == opp_pieces[3] or \
-                        board[pos[3] - 1][pos[4] - k - 1] == opp_pieces[4]:
-                    return True
+            rank, file = pos[3], pos[4] - k
+            if [rank, file] in opp_squares and not blk_l:
+                if board[rank - 1][file - 1] == opp_pieces[3] or \
+                        board[rank - 1][file - 1] == opp_pieces[4]:
+                    return [True, "l"]
+                else:
+                    blk_l = True
         if pos[3] + k <= 8 and pos[4] - k > 0:
-            if [pos[3] + k, pos[4] - k] in opp_squares:
-                if board[pos[3] + k - 1][pos[4] - k - 1] == opp_pieces[3] or \
-                        board[pos[3] + k - 1][pos[4] - k - 1] == opp_pieces[4]:
-                    return True
-    return False
+            rank, file = pos[3] + k, pos[4] - k
+            if [rank, file] in opp_squares and not blk_ul:
+                if board[rank - 1][file - 1] == opp_pieces[2] or \
+                        board[rank - 1][file - 1] == opp_pieces[4]:
+                    return [True, "ul"]
+                else:
+                    blk_ul = True
+
+    if color == "white":
+        if pos[3] + 1 <= 8 and pos[4] + 1 <= 8:
+            if board[pos[3]][pos[4]] == opp_pieces[0]:
+                return [True, "ur"]
+        if pos[3] + 1 <= 8 and pos[4] - 1 > 0:
+            if board[pos[3]][pos[4] - 2] == opp_pieces[0]:
+                return [True, "ul"]
+    if color == "black":
+        if pos[3] - 1 > 0 and pos[4] + 1 <= 8:
+            if board[pos[3] - 2][pos[4]] == opp_pieces[0]:
+                return [True, "dr"]
+        if pos[3] - 1 > 0 and pos[4] - 1 > 0:
+            if board[pos[3] - 2][pos[4] - 2] == opp_pieces[0]:
+                return [True, "dl"]
+
+    if pos[3] + 2 <= 8:
+        if pos[4] + 1 <= 8:
+            if board[pos[3] + 1][pos[4]] == opp_pieces[1]:
+                return [True, "kn", "ur"]
+        if pos[4] - 1 > 0:
+            if board[pos[3] + 1][pos[4] - 2] == opp_pieces[1]:
+                return [True, "kn", "ul"]
+    if pos[4] + 2 <= 8:
+        if pos[3] + 1 <= 8:
+            if board[pos[3]][pos[4] + 1] == opp_pieces[1]:
+                return [True, "kn", "ru"]
+        if pos[3] - 1 > 0:
+            if board[pos[3] - 2][pos[4] + 1] == opp_pieces[1]:
+                return [True, "kn", "rd"]
+    if pos[3] - 2 > 0:
+        if pos[4] + 1 <= 8:
+            if board[pos[3] - 3][pos[4]] == opp_pieces[1]:
+                return [True, "kn", "dr"]
+        if pos[4] - 1 > 0:
+            if board[pos[3] - 3][pos[4] - 2] == opp_pieces[1]:
+                return [True, "kn", "dl"]
+    if pos[4] - 2 > 0:
+        if pos[3] + 1 <= 8:
+            if board[pos[3]][pos[4] - 3] == opp_pieces[1]:
+                return [True, "kn", "lu"]
+        if pos[3] - 1 > 0:
+            if board[pos[3] - 2][pos[4] - 3] == opp_pieces[1]:
+                return [True, "kn", "ld"]
+
+    if pos[3] + 1 <= 8:
+        if board[pos[3]][pos[4] - 1] == opp_pieces[5]:
+            return [True, "u"]
+    if pos[3] + 1 <= 8 and pos[4] + 1 <= 8:
+        if board[pos[3]][pos[4]] == opp_pieces[5]:
+            return [True, "ur"]
+    if pos[4] + 1 <= 8:
+        if board[pos[3] - 1][pos[4]] == opp_pieces[5]:
+            return [True, "r"]
+    if pos[3] - 1 > 0 and pos[4] + 1 <= 8:
+        if board[pos[3] - 2][pos[4]] == opp_pieces[5]:
+            return [True, "dr"]
+    if pos[3] - 1 > 0:
+        if board[pos[3] - 2][pos[4] - 1] == opp_pieces[5]:
+            return [True, "d"]
+    if pos[3] - 1 > 0 and pos[4] - 1 > 0:
+        if board[pos[3] - 2][pos[4] - 2] == opp_pieces[5]:
+            return [True, "dl"]
+    if pos[4] - 1 > 0:
+        if board[pos[3] - 1][pos[4] - 2] == opp_pieces[5]:
+            return [True, "l"]
+    if pos[3] + 1 <= 8 and pos[4] - 1 > 0:
+        if board[pos[3]][pos[4] - 2] == opp_pieces[5]:
+            return [True, "ul"]
+
+    return [False, None]
 
 
 def show_board(board, size, letters, color):
@@ -542,103 +637,81 @@ while game_is_on:
     idx_to_del = []
     for piece in curr_pieces:
         if piece[0] == pieces[5]:
-            checked_squares = []
-            for i in range(1, size):
-                if piece[1] + i <= 8:
-                    rank, file = piece[1] + i, piece[2]
-                    if [rank, file] in opp_squares:
-                        if (board[rank - 1][file - 1] == opp_pieces[3] or
-                                board[rank - 1][file - 1] == opp_pieces[4]):
-                            idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
-                    else:
-                        checked_squares.append([rank, file])
-            checked_squares = []
-            for i in range(1, size):
-                if piece[1] + i <= 8 and piece[2] + i <= 8:
-                    rank, file = piece[1] + i, piece[2] + i
-                    if [rank, file] in opp_squares:
-                        if (board[rank - 1][file - 1] == opp_pieces[2] or
-                                board[rank - 1][file - 1] == opp_pieces[4]):
-                            idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
+            checked = check_king_safety([piece[0], piece[1], piece[2], piece[1], piece[2]], opp_pieces, opp_squares, color)
+            if checked[0]:
+                print("Check!")
+                checked_squares = []
+                if checked[1] != "kn":
+                    for i in range(1, size):
+                        if checked[1] == "u" and piece[1] + i <= 8:
+                            rank, file = piece[1] + i, piece[2]
+                        if checked[1] == "ur" and piece[1] + i <= 8 and piece[2] + i <= 8:
+                            rank, file = piece[1] + i, piece[2] + i
+                        if checked[1] == "r" and piece[2] + i <= 8:
+                            rank, file = piece[1], piece[2] + i
+                        if checked[1] == "dr" and piece[1] - i > 0 and piece[2] + i <= 8:
+                            rank, file = piece[1] - i, piece[2] + i
+                        if checked[1] == "d" and piece[1] - i > 0:
+                            rank, file = piece[1] - i, piece[2]
+                        if checked[1] == "dl" and piece[1] - i > 0 and piece[2] - i > 0:
+                            rank, file = piece[1] - i, piece[2] - i
+                        if checked[1] == "l" and piece[2] - i > 0:
+                            rank, file = piece[1], piece[2] - i
+                        if checked[1] == "ul" and piece[1] + i <= 8 and piece[2] - i > 0:
+                            rank, file = piece[1] + i, piece[2] - i
+
+                        if [rank, file] in opp_squares:
+                            if checked[1] == "u" or checked[1] == "r" or checked[1] == "d" or checked[1] == "l":
+                                if (board[rank - 1][file - 1] == opp_pieces[3] or
+                                        board[rank - 1][file - 1] == opp_pieces[4]):
+                                    idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
+                            elif checked[1] == "ur" or checked[1] == "dr" or checked[1] == "dl" or checked[1] == "ul":
+                                if (board[rank - 1][file - 1] == opp_pieces[2] or
+                                        board[rank - 1][file - 1] == opp_pieces[4]):
+                                    idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
+                                elif i == 1 and color == "white":
+                                    if checked[1] == "ur" or checked[1] == "ul":
+                                        if board[rank - 1][file - 1] == opp_pieces[0]:
+                                            idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
+                                elif i == 1 and color == "black":
+                                    if checked[1] == "dr" or checked[1] == "dl":
+                                        if board[rank - 1][file - 1] == opp_pieces[0]:
+                                            idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
                         else:
-                            if color == "white" and board[rank - 1][file - 1] == opp_pieces[0]:
-                                idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
-                    else:
-                        checked_squares.append([rank, file])
-            checked_squares = []
-            for i in range(1, size):
-                if piece[2] + i <= 8:
-                    rank, file = piece[1], piece[2] + i
-                    if [rank, file] in opp_squares:
-                        if (board[rank - 1][file - 1] == opp_pieces[3] or
-                                board[rank - 1][file - 1] == opp_pieces[4]):
-                            idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
-                    else:
-                        checked_squares.append([rank, file])
-            checked_squares = []
-            for i in range(1, size):
-                if piece[1] - i > 0 and piece[2] + i <= 8:
-                    rank, file = piece[1] - i, piece[2] + i
-                    if [rank, file] in opp_squares:
-                        if (board[rank - 1][file - 1] == opp_pieces[2] or
-                                board[rank - 1][file - 1] == opp_pieces[4]):
-                            idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
+                            checked_squares.append([rank, file])
+                else:
+                    if checked[2] == "ur":
+                        rank, file = piece[1] + 2, piece[2] + 1
+                    if checked[2] == "ul":
+                        rank, file = piece[1] + 2, piece[2] - 1
+                    if checked[2] == "ru":
+                        rank, file = piece[1] + 1, piece[2] + 2
+                    if checked[2] == "rd":
+                        rank, file = piece[1] - 1, piece[2] + 2
+                    if checked[2] == "dr":
+                        rank, file = piece[1] - 2, piece[2] + 1
+                    if checked[2] == "dl":
+                        rank, file = piece[1] - 2, piece[2] - 1
+                    if checked[2] == "ld":
+                        rank, file = piece[1] - 1, piece[2] - 2
+                    if checked[2] == "lu":
+                        rank, file = piece[1] + 1, piece[2] - 2
+
+                    danger_piece = [rank, file]
+                    for idx, legal_move in enumerate(legal_moves):
+                        pos = positions[idx]
+                        if pos[0] == pieces[5]:
+                            if legal_move == "O-O" or legal_move == "O-O-O":
+                                idx_to_del.append(idx)
                         else:
-                            if color == "black" and board[rank - 1][file - 1] == opp_pieces[0]:
-                                idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
-                    else:
-                        checked_squares.append([rank, file])
-            checked_squares = []
-            for i in range(1, size):
-                if piece[1] - i > 0:
-                    rank, file = piece[1] - i, piece[2]
-                    if [rank, file] in opp_squares:
-                        if (board[rank - 1][file - 1] == opp_pieces[3] or
-                                board[rank - 1][file - 1] == opp_pieces[4]):
-                            idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
-                    else:
-                        checked_squares.append([rank, file])
-            checked_squares = []
-            for i in range(1, size):
-                if piece[1] - i > 0 and piece[2] - i > 0:
-                    rank, file = piece[1] - i, piece[2] - i
-                    if [rank, file] in opp_squares:
-                        if (board[rank - 1][file - 1] == opp_pieces[2] or
-                                board[rank - 1][file - 1] == opp_pieces[4]):
-                            idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
-                        else:
-                            if color == "black" and board[rank - 1][file - 1] == opp_pieces[0]:
-                                idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
-                    else:
-                        checked_squares.append([rank, file])
-            checked_squares = []
-            for i in range(1, size):
-                if piece[2] - i > 0:
-                    rank, file = piece[1], piece[2] - i
-                    if [rank, file] in opp_squares:
-                        if (board[rank - 1][file - 1] == opp_pieces[3] or
-                                board[rank - 1][file - 1] == opp_pieces[4]):
-                            idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
-                    else:
-                        checked_squares.append([rank, file])
-            checked_squares = []
-            for i in range(1, size):
-                if piece[1] + i <= 8 and piece[2] - i > 0:
-                    rank, file = piece[1] + i, piece[2] - i
-                    if [rank, file] in opp_squares:
-                        if (board[rank - 1][file - 1] == opp_pieces[2] or
-                                board[rank - 1][file - 1] == opp_pieces[4]):
-                            idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
-                        else:
-                            if color == "white" and board[rank - 1][file - 1] == opp_pieces[0]:
-                                idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
-                    else:
-                        checked_squares.append([rank, file])
+                            if pos[3] != danger_piece[0] or pos[4] != danger_piece[1]:
+                                idx_to_del.append(idx)
 
     for idx, legal_move in enumerate(legal_moves):
         if list(legal_move)[0] == "K":
             pos = positions[idx]
-            if check_king_safety(pos, opp_pieces, opp_squares):
+            checked = check_king_safety(pos, opp_pieces, opp_squares, color)
+            if checked[0]:
                 idx_to_del.append(idx)
 
     counter = 0
@@ -703,13 +776,13 @@ while game_is_on:
         else:
             print("Illegal move!")
     else:
-        checked = False
+        checked = [False, None]
         for piece in curr_pieces:
             if piece == pieces[5]:
-                checked = check_king_safety(["K", piece[1], piece[2], piece[1], piece[2]], opp_pieces, opp_squares)
+                checked = check_king_safety(["K", piece[1], piece[2], piece[1], piece[2]], opp_pieces, opp_squares, color)
 
         game_is_on = False
-        if checked:
+        if checked[0]:
             print(f"Checkmate! {opp_color.capitalize()} wins!")
         else:
             print(f"Stalemate! It's a draw!")
