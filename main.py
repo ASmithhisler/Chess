@@ -227,17 +227,26 @@ def check_king_safety(pos, opp_pieces, opp_squares, color):
 
 
 def show_board(board, size, letters, color):
-    # if color == "white":
-    #     pass
-    # else:
-    #     for r in range(size):
-    #         print(f"[{r + 1}] {board[r]}")
-    for r in range(size, 0, -1):
-        print(f"[{r}] {board[r - 1]}")
-    letter_string = "[+]"
-    for letter in letters:
-        letter_string += f"  [{letter}]"
-    print(letter_string)
+    if color == "white":
+        for row in range(size, 0, -1):
+            row_string = f"({row}) "
+            for col in range(size):
+                row_string += f"[{board[row - 1][col]}] "
+            print(row_string)
+        letter_string = "(+) "
+        for letter in letters:
+            letter_string += f"({letter}) "
+        print(letter_string)
+    else:
+        for row in range(size):
+            row_string = f"({row + 1}) "
+            for col in range(size, 0, -1):
+                row_string += f"[{board[row][col - 1]}] "
+            print(row_string)
+        letter_string = "(+) "
+        for letter in letters[::-1]:
+            letter_string += f"({letter}) "
+        print(letter_string)
 
 
 board = []
