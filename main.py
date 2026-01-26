@@ -315,14 +315,23 @@ while game_is_on:
     for p in opp_curr_pieces:
         opp_material_list.append(p[0])
 
+    wht_insufficient = False
     if pieces[0] not in material_list and pieces[3] not in material_list and pieces[4] not in material_list:
-        if material_list.count(pieces[2]) < 2:
-            if opp_pieces[0] not in opp_material_list and opp_pieces[3] not in opp_material_list and opp_pieces[4] not in opp_material_list:
-                if opp_material_list.count(opp_pieces[2]) < 2:
-                    game_is_on = False
-                    print("Insufficient Material! It's a draw!")
+        if material_list.count(pieces[2]) < 2 and material_list.count(pieces[1]) == 0:
+            wht_insufficient = True
+        if material_list.count(pieces[1]) < 3 and material_list.count(pieces[2]) == 0:
+            if len(opp_material_list) == 1 or material_list.count(pieces[1]) < 2:
+                wht_insufficient = True
 
-    if game_is_on:
+    blk_insufficient = False
+    if opp_pieces[0] not in opp_material_list and opp_pieces[3] not in opp_material_list and opp_pieces[4] not in opp_material_list:
+        if opp_material_list.count(opp_pieces[2]) < 2 and opp_material_list.count(opp_pieces[1]) == 0:
+            blk_insufficient = True
+        if opp_material_list.count(opp_pieces[1]) < 3 and opp_material_list.count(opp_pieces[2]) == 0:
+            if len(material_list) == 1 or opp_material_list.count(opp_pieces[1]) < 2:
+                blk_insufficient = True
+
+    if not wht_insufficient and not blk_insufficient:
         legal_moves, positions = [], []
         for piece in curr_pieces:
             # (Pawns)
@@ -830,3 +839,6 @@ while game_is_on:
                 print(f"Checkmate! {opp_color.capitalize()} wins!")
             else:
                 print("Stalemate! It's a draw!")
+    else:
+        game_is_on = False
+        print("Insufficient Material! It's a draw!")
