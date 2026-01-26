@@ -15,18 +15,18 @@ def set_up_board(board, size):
             if row == 0:
                 if col == 0 or col == 7:
                     board[row][col] = "R"
-                # if col == 1 or col == 6:
-                #     board[row][col] = "N"
-                # if col == 2 or col == 5:
-                #     board[row][col] = "B"
-                # if col == 3:
-                #     board[row][col] = "Q"
+                if col == 1 or col == 6:
+                    board[row][col] = "N"
+                if col == 2 or col == 5:
+                    board[row][col] = "B"
+                if col == 3:
+                    board[row][col] = "Q"
                 if col == 4:
                     board[row][col] = "K"
-            # elif row == 1:
-            #     board[row][col] = "P"
-            # elif row == 6:
-            #     board[row][col] = "p"
+            elif row == 1:
+                board[row][col] = "P"
+            elif row == 6:
+                board[row][col] = "p"
             elif row == 7:
                 if col == 0 or col == 7:
                     board[row][col] = "r"
@@ -244,6 +244,7 @@ board = []
 size = 8
 set_up_board(board, size)
 
+prev_pos = []
 letters = ["a", "b", "c", "d", "e", "f", "g", "h"]
 color = "white"
 
@@ -299,490 +300,524 @@ while game_is_on:
                 opp_squares.append([(row + 1), (col + 1)])
                 occ_squares.append([(row + 1), (col + 1)])
 
-    legal_moves, positions = [], []
-    for piece in curr_pieces:
-        # (Pawns)
-        if piece[0] == pieces[0]:
-            # Moves
-            if [operators[sign](piece[1], 1), piece[2]] not in occ_squares:
-                if operators[sign](piece[1], 1) <= 8 and color == "white":
-                    if piece[1] + 1 != 8:
-                        legal_moves.append(f"{letters[piece[2] - 1]}{operators[sign](piece[1], 1)}")
-                        positions.append([piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2], ""])
-                    else:
-                        legal_moves.append(f"{letters[piece[2] - 1]}{operators[sign](piece[1], 1)}=Q")
-                        positions.append(
-                            [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2], pieces[4]])
-                        legal_moves.append(f"{letters[piece[2] - 1]}{operators[sign](piece[1], 1)}=R")
-                        positions.append(
-                            [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2], pieces[3]])
-                        legal_moves.append(f"{letters[piece[2] - 1]}{operators[sign](piece[1], 1)}=B")
-                        positions.append(
-                            [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2], pieces[2]])
-                        legal_moves.append(f"{letters[piece[2] - 1]}{operators[sign](piece[1], 1)}=N")
-                        positions.append(
-                            [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2], pieces[1]])
-                if operators[sign](piece[1], 1) > 0 and color == "black":
-                    if piece[1] - 1 != 1:
-                        legal_moves.append(f"{letters[piece[2] - 1]}{operators[sign](piece[1], 1)}")
-                        positions.append([piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2], ""])
-                    else:
-                        legal_moves.append(f"{letters[piece[2] - 1]}{operators[sign](piece[1], 1)}=Q")
-                        positions.append(
-                            [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2], pieces[4]])
-                        legal_moves.append(f"{letters[piece[2] - 1]}{operators[sign](piece[1], 1)}=R")
-                        positions.append(
-                            [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2], pieces[3]])
-                        legal_moves.append(f"{letters[piece[2] - 1]}{operators[sign](piece[1], 1)}=B")
-                        positions.append(
-                            [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2], pieces[2]])
-                        legal_moves.append(f"{letters[piece[2] - 1]}{operators[sign](piece[1], 1)}=N")
-                        positions.append(
-                            [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2], pieces[1]])
-                if [operators[sign](piece[1], 2), piece[2]] not in occ_squares:
-                    if piece[1] == 2 and color == "white":
-                        legal_moves.append(f"{letters[piece[2] - 1]}{operators[sign](piece[1], 2)}")
-                        positions.append([piece[0], piece[1], piece[2], operators[sign](piece[1], 2), piece[2], ""])
-                    if piece[1] == 7 and color == "black":
-                        legal_moves.append(f"{letters[piece[2] - 1]}{operators[sign](piece[1], 2)}")
-                        positions.append([piece[0], piece[1], piece[2], operators[sign](piece[1], 2), piece[2], ""])
+    material_list, opp_material_list = [], []
+    for p in curr_pieces:
+        material_list.append(p[0])
+    for p in opp_curr_pieces:
+        opp_material_list.append(p[0])
 
-            # Captures
-            if [operators[sign](piece[1], 1), piece[2] + 1] in opp_squares:
-                if color == "white" and piece[1] + 1 == 8 or color == "black" and piece[1] - 1 == 1:
-                    legal_moves.append(f"{letters[piece[2] - 1]}x{letters[piece[2]]}{operators[sign](piece[1], 1)}=Q")
-                    positions.append(
-                        [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] + 1, pieces[4]])
-                    legal_moves.append(f"{letters[piece[2] - 1]}x{letters[piece[2]]}{operators[sign](piece[1], 1)}=R")
-                    positions.append(
-                        [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] + 1, pieces[3]])
-                    legal_moves.append(f"{letters[piece[2] - 1]}x{letters[piece[2]]}{operators[sign](piece[1], 1)}=B")
-                    positions.append(
-                        [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] + 1, pieces[2]])
-                    legal_moves.append(f"{letters[piece[2] - 1]}x{letters[piece[2]]}{operators[sign](piece[1], 1)}=N")
-                    positions.append(
-                        [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] + 1, pieces[1]])
-                else:
-                    legal_moves.append(f"{letters[piece[2] - 1]}x{letters[piece[2]]}{operators[sign](piece[1], 1)}")
-                    positions.append([piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] + 1, ""])
-            if [operators[sign](piece[1], 1), piece[2] - 1] in opp_squares:
-                if color == "white" and piece[1] + 1 == 8 or color == "black" and piece[1] - 1 == 1:
-                    legal_moves.append(
-                        f"{letters[piece[2] - 1]}x{letters[piece[2] - 2]}{operators[sign](piece[1], 1)}=Q")
-                    positions.append(
-                        [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] - 1, pieces[4]])
-                    legal_moves.append(
-                        f"{letters[piece[2] - 1]}x{letters[piece[2] - 2]}{operators[sign](piece[1], 1)}=R")
-                    positions.append(
-                        [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] - 1, pieces[3]])
-                    legal_moves.append(
-                        f"{letters[piece[2] - 1]}x{letters[piece[2] - 2]}{operators[sign](piece[1], 1)}=B")
-                    positions.append(
-                        [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] - 1, pieces[2]])
-                    legal_moves.append(
-                        f"{letters[piece[2] - 1]}x{letters[piece[2] - 2]}{operators[sign](piece[1], 1)}=N")
-                    positions.append(
-                        [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] - 1, pieces[1]])
-                else:
-                    legal_moves.append(f"{letters[piece[2] - 1]}x{letters[piece[2] - 2]}{operators[sign](piece[1], 1)}")
-                    positions.append([piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] - 1, ""])
+    if pieces[0] not in material_list and pieces[3] not in material_list and pieces[4] not in material_list:
+        if material_list.count(pieces[2]) < 2:
+            if opp_pieces[0] not in opp_material_list and opp_pieces[3] not in opp_material_list and opp_pieces[4] not in opp_material_list:
+                if opp_material_list.count(opp_pieces[2]) < 2:
+                    game_is_on = False
+                    print("Insufficient Material! It's a draw!")
 
-            # En Passant
-            if en_passant[0]:
-                if en_passant[1] == piece[1] and en_passant[3] == piece[2]:
-                    if en_passant[2] + 1 == piece[2]:
+    if game_is_on:
+        legal_moves, positions = [], []
+        for piece in curr_pieces:
+            # (Pawns)
+            if piece[0] == pieces[0]:
+                # Moves
+                if [operators[sign](piece[1], 1), piece[2]] not in occ_squares:
+                    if operators[sign](piece[1], 1) <= 8 and color == "white":
+                        if piece[1] + 1 != 8:
+                            legal_moves.append(f"{letters[piece[2] - 1]}{operators[sign](piece[1], 1)}")
+                            positions.append([piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2], ""])
+                        else:
+                            legal_moves.append(f"{letters[piece[2] - 1]}{operators[sign](piece[1], 1)}=Q")
+                            positions.append(
+                                [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2], pieces[4]])
+                            legal_moves.append(f"{letters[piece[2] - 1]}{operators[sign](piece[1], 1)}=R")
+                            positions.append(
+                                [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2], pieces[3]])
+                            legal_moves.append(f"{letters[piece[2] - 1]}{operators[sign](piece[1], 1)}=B")
+                            positions.append(
+                                [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2], pieces[2]])
+                            legal_moves.append(f"{letters[piece[2] - 1]}{operators[sign](piece[1], 1)}=N")
+                            positions.append(
+                                [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2], pieces[1]])
+                    if operators[sign](piece[1], 1) > 0 and color == "black":
+                        if piece[1] - 1 != 1:
+                            legal_moves.append(f"{letters[piece[2] - 1]}{operators[sign](piece[1], 1)}")
+                            positions.append([piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2], ""])
+                        else:
+                            legal_moves.append(f"{letters[piece[2] - 1]}{operators[sign](piece[1], 1)}=Q")
+                            positions.append(
+                                [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2], pieces[4]])
+                            legal_moves.append(f"{letters[piece[2] - 1]}{operators[sign](piece[1], 1)}=R")
+                            positions.append(
+                                [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2], pieces[3]])
+                            legal_moves.append(f"{letters[piece[2] - 1]}{operators[sign](piece[1], 1)}=B")
+                            positions.append(
+                                [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2], pieces[2]])
+                            legal_moves.append(f"{letters[piece[2] - 1]}{operators[sign](piece[1], 1)}=N")
+                            positions.append(
+                                [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2], pieces[1]])
+                    if [operators[sign](piece[1], 2), piece[2]] not in occ_squares:
+                        if piece[1] == 2 and color == "white":
+                            legal_moves.append(f"{letters[piece[2] - 1]}{operators[sign](piece[1], 2)}")
+                            positions.append([piece[0], piece[1], piece[2], operators[sign](piece[1], 2), piece[2], ""])
+                        if piece[1] == 7 and color == "black":
+                            legal_moves.append(f"{letters[piece[2] - 1]}{operators[sign](piece[1], 2)}")
+                            positions.append([piece[0], piece[1], piece[2], operators[sign](piece[1], 2), piece[2], ""])
+
+                # Captures
+                if [operators[sign](piece[1], 1), piece[2] + 1] in opp_squares:
+                    if color == "white" and piece[1] + 1 == 8 or color == "black" and piece[1] - 1 == 1:
+                        legal_moves.append(f"{letters[piece[2] - 1]}x{letters[piece[2]]}{operators[sign](piece[1], 1)}=Q")
+                        positions.append(
+                            [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] + 1, pieces[4]])
+                        legal_moves.append(f"{letters[piece[2] - 1]}x{letters[piece[2]]}{operators[sign](piece[1], 1)}=R")
+                        positions.append(
+                            [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] + 1, pieces[3]])
+                        legal_moves.append(f"{letters[piece[2] - 1]}x{letters[piece[2]]}{operators[sign](piece[1], 1)}=B")
+                        positions.append(
+                            [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] + 1, pieces[2]])
+                        legal_moves.append(f"{letters[piece[2] - 1]}x{letters[piece[2]]}{operators[sign](piece[1], 1)}=N")
+                        positions.append(
+                            [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] + 1, pieces[1]])
+                    else:
+                        legal_moves.append(f"{letters[piece[2] - 1]}x{letters[piece[2]]}{operators[sign](piece[1], 1)}")
+                        positions.append([piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] + 1, ""])
+                if [operators[sign](piece[1], 1), piece[2] - 1] in opp_squares:
+                    if color == "white" and piece[1] + 1 == 8 or color == "black" and piece[1] - 1 == 1:
                         legal_moves.append(
-                            f"{letters[piece[2] - 1]}x{letters[piece[2] - 2]}{operators[sign](piece[1], 1)} ep")
+                            f"{letters[piece[2] - 1]}x{letters[piece[2] - 2]}{operators[sign](piece[1], 1)}=Q")
                         positions.append(
-                            [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] - 1, "ep"])
-                    if en_passant[2] - 1 == piece[2]:
+                            [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] - 1, pieces[4]])
                         legal_moves.append(
-                            f"{letters[piece[2] - 1]}x{letters[piece[2]]}{operators[sign](piece[1], 1)} ep")
+                            f"{letters[piece[2] - 1]}x{letters[piece[2] - 2]}{operators[sign](piece[1], 1)}=R")
                         positions.append(
-                            [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] + 1, "ep"])
-
-        # (Knights)
-        if piece[0] == pieces[1]:
-            # Moves & Captures
-            if piece[1] + 2 <= 8 and piece[2] + 1 <= 8:
-                if [piece[1] + 2, piece[2] + 1] not in occ_squares:
-                    legal_moves.append(f"{piece[0].upper()}{letters[piece[2]]}{piece[1] + 2}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] + 2, piece[2] + 1])
-                if [piece[1] + 2, piece[2] + 1] in opp_squares:
-                    legal_moves.append(f"{piece[0].upper()}x{letters[piece[2]]}{piece[1] + 2}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] + 2, piece[2] + 1])
-            if piece[1] + 2 <= 8 and piece[2] - 1 > 0:
-                if [piece[1] + 2, piece[2] - 1] not in occ_squares:
-                    legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 2]}{piece[1] + 2}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] + 2, piece[2] - 1])
-                if [piece[1] + 2, piece[2] - 1] in opp_squares:
-                    legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 2]}{piece[1] + 2}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] + 2, piece[2] - 1])
-
-            if piece[1] - 2 > 0 and piece[2] + 1 <= 8:
-                if [piece[1] - 2, piece[2] + 1] not in occ_squares:
-                    legal_moves.append(f"{piece[0].upper()}{letters[piece[2]]}{piece[1] - 2}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] - 2, piece[2] + 1])
-                if [piece[1] - 2, piece[2] + 1] in opp_squares:
-                    legal_moves.append(f"{piece[0].upper()}x{letters[piece[2]]}{piece[1] - 2}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] - 2, piece[2] + 1])
-            if piece[1] - 2 > 0 and piece[2] - 1 > 0:
-                if [piece[1] - 2, piece[2] - 1] not in occ_squares:
-                    legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 2]}{piece[1] - 2}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] - 2, piece[2] - 1])
-                if [piece[1] - 2, piece[2] - 1] in opp_squares:
-                    legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 2]}{piece[1] - 2}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] - 2, piece[2] - 1])
-
-            if piece[1] + 1 <= 8 and piece[2] + 2 <= 8:
-                if [piece[1] + 1, piece[2] + 2] not in occ_squares:
-                    legal_moves.append(f"{piece[0].upper()}{letters[piece[2] + 1]}{piece[1] + 1}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] + 1, piece[2] + 2])
-                if [piece[1] + 1, piece[2] + 2] in opp_squares:
-                    legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] + 1]}{piece[1] + 1}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] + 1, piece[2] + 2])
-            if piece[1] - 1 > 0 and piece[2] + 2 <= 8:
-                if [piece[1] - 1, piece[2] + 2] not in occ_squares:
-                    legal_moves.append(f"{piece[0].upper()}{letters[piece[2] + 1]}{piece[1] - 1}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] - 1, piece[2] + 2])
-                if [piece[1] - 1, piece[2] + 2] in opp_squares:
-                    legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] + 1]}{piece[1] - 1}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] - 1, piece[2] + 2])
-
-            if piece[1] + 1 <= 8 and piece[2] - 2 > 0:
-                if [piece[1] + 1, piece[2] - 2] not in occ_squares:
-                    legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 3]}{piece[1] + 1}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] + 1, piece[2] - 2])
-                if [piece[1] + 1, piece[2] - 2] in opp_squares:
-                    legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 3]}{piece[1] + 1}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] + 1, piece[2] - 2])
-            if piece[1] - 1 > 0 and piece[2] - 2 > 0:
-                if [piece[1] - 1, piece[2] - 2] not in occ_squares:
-                    legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 3]}{piece[1] - 1}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] - 1, piece[2] - 2])
-                if [piece[1] - 1, piece[2] - 2] in opp_squares:
-                    legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 3]}{piece[1] - 1}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] - 1, piece[2] - 2])
-
-        # (Bishops) & (Queens)
-        if piece[0] == pieces[2] or piece[0] == pieces[4]:
-            for i in range(1, size + 1):
-                if piece[1] + i <= 8 and piece[2] + i <= 8:
-                    if [piece[1] + i, piece[2] + i] not in occ_squares:
-                        legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 1 + i]}{piece[1] + i}")
-                        positions.append([piece[0], piece[1], piece[2], piece[1] + i, piece[2] + i])
+                            [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] - 1, pieces[3]])
+                        legal_moves.append(
+                            f"{letters[piece[2] - 1]}x{letters[piece[2] - 2]}{operators[sign](piece[1], 1)}=B")
+                        positions.append(
+                            [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] - 1, pieces[2]])
+                        legal_moves.append(
+                            f"{letters[piece[2] - 1]}x{letters[piece[2] - 2]}{operators[sign](piece[1], 1)}=N")
+                        positions.append(
+                            [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] - 1, pieces[1]])
                     else:
-                        if [piece[1] + i, piece[2] + i] in opp_squares:
-                            legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 1 + i]}{piece[1] + i}")
+                        legal_moves.append(f"{letters[piece[2] - 1]}x{letters[piece[2] - 2]}{operators[sign](piece[1], 1)}")
+                        positions.append([piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] - 1, ""])
+
+                # En Passant
+                if en_passant[0]:
+                    if en_passant[1] == piece[1] and en_passant[3] == piece[2]:
+                        if en_passant[2] + 1 == piece[2]:
+                            legal_moves.append(
+                                f"{letters[piece[2] - 1]}x{letters[piece[2] - 2]}{operators[sign](piece[1], 1)} ep")
+                            positions.append(
+                                [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] - 1, "ep"])
+                        if en_passant[2] - 1 == piece[2]:
+                            legal_moves.append(
+                                f"{letters[piece[2] - 1]}x{letters[piece[2]]}{operators[sign](piece[1], 1)} ep")
+                            positions.append(
+                                [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] + 1, "ep"])
+
+            # (Knights)
+            if piece[0] == pieces[1]:
+                # Moves & Captures
+                if piece[1] + 2 <= 8 and piece[2] + 1 <= 8:
+                    if [piece[1] + 2, piece[2] + 1] not in occ_squares:
+                        legal_moves.append(f"{piece[0].upper()}{letters[piece[2]]}{piece[1] + 2}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] + 2, piece[2] + 1])
+                    if [piece[1] + 2, piece[2] + 1] in opp_squares:
+                        legal_moves.append(f"{piece[0].upper()}x{letters[piece[2]]}{piece[1] + 2}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] + 2, piece[2] + 1])
+                if piece[1] + 2 <= 8 and piece[2] - 1 > 0:
+                    if [piece[1] + 2, piece[2] - 1] not in occ_squares:
+                        legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 2]}{piece[1] + 2}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] + 2, piece[2] - 1])
+                    if [piece[1] + 2, piece[2] - 1] in opp_squares:
+                        legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 2]}{piece[1] + 2}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] + 2, piece[2] - 1])
+
+                if piece[1] - 2 > 0 and piece[2] + 1 <= 8:
+                    if [piece[1] - 2, piece[2] + 1] not in occ_squares:
+                        legal_moves.append(f"{piece[0].upper()}{letters[piece[2]]}{piece[1] - 2}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] - 2, piece[2] + 1])
+                    if [piece[1] - 2, piece[2] + 1] in opp_squares:
+                        legal_moves.append(f"{piece[0].upper()}x{letters[piece[2]]}{piece[1] - 2}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] - 2, piece[2] + 1])
+                if piece[1] - 2 > 0 and piece[2] - 1 > 0:
+                    if [piece[1] - 2, piece[2] - 1] not in occ_squares:
+                        legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 2]}{piece[1] - 2}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] - 2, piece[2] - 1])
+                    if [piece[1] - 2, piece[2] - 1] in opp_squares:
+                        legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 2]}{piece[1] - 2}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] - 2, piece[2] - 1])
+
+                if piece[1] + 1 <= 8 and piece[2] + 2 <= 8:
+                    if [piece[1] + 1, piece[2] + 2] not in occ_squares:
+                        legal_moves.append(f"{piece[0].upper()}{letters[piece[2] + 1]}{piece[1] + 1}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] + 1, piece[2] + 2])
+                    if [piece[1] + 1, piece[2] + 2] in opp_squares:
+                        legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] + 1]}{piece[1] + 1}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] + 1, piece[2] + 2])
+                if piece[1] - 1 > 0 and piece[2] + 2 <= 8:
+                    if [piece[1] - 1, piece[2] + 2] not in occ_squares:
+                        legal_moves.append(f"{piece[0].upper()}{letters[piece[2] + 1]}{piece[1] - 1}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] - 1, piece[2] + 2])
+                    if [piece[1] - 1, piece[2] + 2] in opp_squares:
+                        legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] + 1]}{piece[1] - 1}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] - 1, piece[2] + 2])
+
+                if piece[1] + 1 <= 8 and piece[2] - 2 > 0:
+                    if [piece[1] + 1, piece[2] - 2] not in occ_squares:
+                        legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 3]}{piece[1] + 1}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] + 1, piece[2] - 2])
+                    if [piece[1] + 1, piece[2] - 2] in opp_squares:
+                        legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 3]}{piece[1] + 1}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] + 1, piece[2] - 2])
+                if piece[1] - 1 > 0 and piece[2] - 2 > 0:
+                    if [piece[1] - 1, piece[2] - 2] not in occ_squares:
+                        legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 3]}{piece[1] - 1}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] - 1, piece[2] - 2])
+                    if [piece[1] - 1, piece[2] - 2] in opp_squares:
+                        legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 3]}{piece[1] - 1}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] - 1, piece[2] - 2])
+
+            # (Bishops) & (Queens)
+            if piece[0] == pieces[2] or piece[0] == pieces[4]:
+                for i in range(1, size + 1):
+                    if piece[1] + i <= 8 and piece[2] + i <= 8:
+                        if [piece[1] + i, piece[2] + i] not in occ_squares:
+                            legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 1 + i]}{piece[1] + i}")
                             positions.append([piece[0], piece[1], piece[2], piece[1] + i, piece[2] + i])
-                        break
-            for i in range(1, size + 1):
-                if piece[1] - i > 0 and piece[2] + i <= 8:
-                    if [piece[1] - i, piece[2] + i] not in occ_squares:
-                        legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 1 + i]}{piece[1] - i}")
-                        positions.append([piece[0], piece[1], piece[2], piece[1] - i, piece[2] + i])
-                    else:
-                        if [piece[1] - i, piece[2] + i] in opp_squares:
-                            legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 1 + i]}{piece[1] - i}")
+                        else:
+                            if [piece[1] + i, piece[2] + i] in opp_squares:
+                                legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 1 + i]}{piece[1] + i}")
+                                positions.append([piece[0], piece[1], piece[2], piece[1] + i, piece[2] + i])
+                            break
+                for i in range(1, size + 1):
+                    if piece[1] - i > 0 and piece[2] + i <= 8:
+                        if [piece[1] - i, piece[2] + i] not in occ_squares:
+                            legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 1 + i]}{piece[1] - i}")
                             positions.append([piece[0], piece[1], piece[2], piece[1] - i, piece[2] + i])
-                        break
-            for i in range(1, size + 1):
-                if piece[1] - i > 0 and piece[2] - i > 0:
-                    if [piece[1] - i, piece[2] - i] not in occ_squares:
-                        legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 1 - i]}{piece[1] - i}")
-                        positions.append([piece[0], piece[1], piece[2], piece[1] - i, piece[2] - i])
-                    else:
-                        if [piece[1] - i, piece[2] - i] in opp_squares:
-                            legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 1 - i]}{piece[1] - i}")
+                        else:
+                            if [piece[1] - i, piece[2] + i] in opp_squares:
+                                legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 1 + i]}{piece[1] - i}")
+                                positions.append([piece[0], piece[1], piece[2], piece[1] - i, piece[2] + i])
+                            break
+                for i in range(1, size + 1):
+                    if piece[1] - i > 0 and piece[2] - i > 0:
+                        if [piece[1] - i, piece[2] - i] not in occ_squares:
+                            legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 1 - i]}{piece[1] - i}")
                             positions.append([piece[0], piece[1], piece[2], piece[1] - i, piece[2] - i])
-                        break
-            for i in range(1, size + 1):
-                if piece[1] + i <= 8 and piece[2] - i > 0:
-                    if [piece[1] + i, piece[2] - i] not in occ_squares:
-                        legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 1 - i]}{piece[1] + i}")
-                        positions.append([piece[0], piece[1], piece[2], piece[1] + i, piece[2] - i])
-                    else:
-                        if [piece[1] + i, piece[2] - i] in opp_squares:
-                            legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 1 - i]}{piece[1] + i}")
+                        else:
+                            if [piece[1] - i, piece[2] - i] in opp_squares:
+                                legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 1 - i]}{piece[1] - i}")
+                                positions.append([piece[0], piece[1], piece[2], piece[1] - i, piece[2] - i])
+                            break
+                for i in range(1, size + 1):
+                    if piece[1] + i <= 8 and piece[2] - i > 0:
+                        if [piece[1] + i, piece[2] - i] not in occ_squares:
+                            legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 1 - i]}{piece[1] + i}")
                             positions.append([piece[0], piece[1], piece[2], piece[1] + i, piece[2] - i])
-                        break
+                        else:
+                            if [piece[1] + i, piece[2] - i] in opp_squares:
+                                legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 1 - i]}{piece[1] + i}")
+                                positions.append([piece[0], piece[1], piece[2], piece[1] + i, piece[2] - i])
+                            break
 
-        # (Rooks) & (Queens)
-        if piece[0] == pieces[3] or piece[0] == pieces[4]:
-            for i in range(1, size + 1):
-                if piece[1] + i <= 8:
-                    if [piece[1] + i, piece[2]] not in occ_squares:
-                        legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 1]}{piece[1] + i}")
-                        positions.append([piece[0], piece[1], piece[2], piece[1] + i, piece[2]])
-                    else:
-                        if [piece[1] + i, piece[2]] in opp_squares:
-                            legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 1]}{piece[1] + i}")
+            # (Rooks) & (Queens)
+            if piece[0] == pieces[3] or piece[0] == pieces[4]:
+                for i in range(1, size + 1):
+                    if piece[1] + i <= 8:
+                        if [piece[1] + i, piece[2]] not in occ_squares:
+                            legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 1]}{piece[1] + i}")
                             positions.append([piece[0], piece[1], piece[2], piece[1] + i, piece[2]])
-                        break
-            for i in range(1, size + 1):
-                if piece[1] - i > 0:
-                    if [piece[1] - i, piece[2]] not in occ_squares:
-                        legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 1]}{piece[1] - i}")
-                        positions.append([piece[0], piece[1], piece[2], piece[1] - i, piece[2]])
-                    else:
-                        if [piece[1] - i, piece[2]] in opp_squares:
-                            legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 1]}{piece[1] - i}")
+                        else:
+                            if [piece[1] + i, piece[2]] in opp_squares:
+                                legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 1]}{piece[1] + i}")
+                                positions.append([piece[0], piece[1], piece[2], piece[1] + i, piece[2]])
+                            break
+                for i in range(1, size + 1):
+                    if piece[1] - i > 0:
+                        if [piece[1] - i, piece[2]] not in occ_squares:
+                            legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 1]}{piece[1] - i}")
                             positions.append([piece[0], piece[1], piece[2], piece[1] - i, piece[2]])
-                        break
-            for i in range(1, size + 1):
-                if piece[2] + i <= 8:
-                    if [piece[1], piece[2] + i] not in occ_squares:
-                        legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 1 + i]}{piece[1]}")
-                        positions.append([piece[0], piece[1], piece[2], piece[1], piece[2] + i])
-                    else:
-                        if [piece[1], piece[2] + i] in opp_squares:
-                            legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 1 + i]}{piece[1]}")
+                        else:
+                            if [piece[1] - i, piece[2]] in opp_squares:
+                                legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 1]}{piece[1] - i}")
+                                positions.append([piece[0], piece[1], piece[2], piece[1] - i, piece[2]])
+                            break
+                for i in range(1, size + 1):
+                    if piece[2] + i <= 8:
+                        if [piece[1], piece[2] + i] not in occ_squares:
+                            legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 1 + i]}{piece[1]}")
                             positions.append([piece[0], piece[1], piece[2], piece[1], piece[2] + i])
-                        break
-            for i in range(1, size + 1):
-                if piece[2] - i > 0:
-                    if [piece[1], piece[2] - i] not in occ_squares:
-                        legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 1 - i]}{piece[1]}")
-                        positions.append([piece[0], piece[1], piece[2], piece[1], piece[2] - i])
-                    else:
-                        if [piece[1], piece[2] - i] in opp_squares:
-                            legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 1 - i]}{piece[1]}")
+                        else:
+                            if [piece[1], piece[2] + i] in opp_squares:
+                                legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 1 + i]}{piece[1]}")
+                                positions.append([piece[0], piece[1], piece[2], piece[1], piece[2] + i])
+                            break
+                for i in range(1, size + 1):
+                    if piece[2] - i > 0:
+                        if [piece[1], piece[2] - i] not in occ_squares:
+                            legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 1 - i]}{piece[1]}")
                             positions.append([piece[0], piece[1], piece[2], piece[1], piece[2] - i])
-                        break
+                        else:
+                            if [piece[1], piece[2] - i] in opp_squares:
+                                legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 1 - i]}{piece[1]}")
+                                positions.append([piece[0], piece[1], piece[2], piece[1], piece[2] - i])
+                            break
 
-        # (King)
-        if piece[0] == pieces[5]:
-            if piece[1] + 1 <= 8:
-                if [piece[1] + 1, piece[2]] not in occ_squares:
-                    legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 1]}{piece[1] + 1}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] + 1, piece[2]])
-                if [piece[1] + 1, piece[2]] in opp_squares:
-                    legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 1]}{piece[1] + 1}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] + 1, piece[2]])
-            if piece[1] + 1 <= 8 and piece[2] + 1 <= 8:
-                if [piece[1] + 1, piece[2] + 1] not in occ_squares:
-                    legal_moves.append(f"{piece[0].upper()}{letters[piece[2]]}{piece[1] + 1}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] + 1, piece[2] + 1])
-                if [piece[1] + 1, piece[2] + 1] in opp_squares:
-                    legal_moves.append(f"{piece[0].upper()}x{letters[piece[2]]}{piece[1] + 1}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] + 1, piece[2] + 1])
-            if piece[2] + 1 <= 8:
-                if [piece[1], piece[2] + 1] not in occ_squares:
-                    legal_moves.append(f"{piece[0].upper()}{letters[piece[2]]}{piece[1]}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1], piece[2] + 1])
-                if [piece[1], piece[2] + 1] in opp_squares:
-                    legal_moves.append(f"{piece[0].upper()}x{letters[piece[2]]}{piece[1]}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1], piece[2] + 1])
-            if piece[1] - 1 > 0 and piece[2] + 1 <= 8:
-                if [piece[1] - 1, piece[2] + 1] not in occ_squares:
-                    legal_moves.append(f"{piece[0].upper()}{letters[piece[2]]}{piece[1] - 1}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] - 1, piece[2] + 1])
-                if [piece[1] - 1, piece[2] + 1] in opp_squares:
-                    legal_moves.append(f"{piece[0].upper()}x{letters[piece[2]]}{piece[1] - 1}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] - 1, piece[2] + 1])
-            if piece[1] - 1 > 0:
-                if [piece[1] - 1, piece[2]] not in occ_squares:
-                    legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 1]}{piece[1] - 1}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] - 1, piece[2]])
-                if [piece[1] - 1, piece[2]] in opp_squares:
-                    legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 1]}{piece[1] - 1}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] - 1, piece[2]])
-            if piece[1] - 1 > 0 and piece[2] - 1 > 0:
-                if [piece[1] - 1, piece[2] - 1] not in occ_squares:
-                    legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 2]}{piece[1] - 1}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] - 1, piece[2] - 1])
-                if [piece[1] - 1, piece[2] - 1] in opp_squares:
-                    legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 2]}{piece[1] - 1}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] - 1, piece[2] - 1])
-            if piece[2] - 1 > 0:
-                if [piece[1], piece[2] - 1] not in occ_squares:
-                    legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 2]}{piece[1]}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1], piece[2] - 1])
-                if [piece[1], piece[2] - 1] in opp_squares:
-                    legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 2]}{piece[1]}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1], piece[2] - 1])
-            if piece[1] + 1 <= 8 and piece[2] - 1 > 0:
-                if [piece[1] + 1, piece[2] - 1] not in occ_squares:
-                    legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 2]}{piece[1] + 1}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] + 1, piece[2] - 1])
-                if [piece[1] + 1, piece[2] - 1] in opp_squares:
-                    legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 2]}{piece[1] + 1}")
-                    positions.append([piece[0], piece[1], piece[2], piece[1] + 1, piece[2] - 1])
+            # (King)
+            if piece[0] == pieces[5]:
+                if piece[1] + 1 <= 8:
+                    if [piece[1] + 1, piece[2]] not in occ_squares:
+                        legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 1]}{piece[1] + 1}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] + 1, piece[2]])
+                    if [piece[1] + 1, piece[2]] in opp_squares:
+                        legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 1]}{piece[1] + 1}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] + 1, piece[2]])
+                if piece[1] + 1 <= 8 and piece[2] + 1 <= 8:
+                    if [piece[1] + 1, piece[2] + 1] not in occ_squares:
+                        legal_moves.append(f"{piece[0].upper()}{letters[piece[2]]}{piece[1] + 1}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] + 1, piece[2] + 1])
+                    if [piece[1] + 1, piece[2] + 1] in opp_squares:
+                        legal_moves.append(f"{piece[0].upper()}x{letters[piece[2]]}{piece[1] + 1}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] + 1, piece[2] + 1])
+                if piece[2] + 1 <= 8:
+                    if [piece[1], piece[2] + 1] not in occ_squares:
+                        legal_moves.append(f"{piece[0].upper()}{letters[piece[2]]}{piece[1]}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1], piece[2] + 1])
+                    if [piece[1], piece[2] + 1] in opp_squares:
+                        legal_moves.append(f"{piece[0].upper()}x{letters[piece[2]]}{piece[1]}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1], piece[2] + 1])
+                if piece[1] - 1 > 0 and piece[2] + 1 <= 8:
+                    if [piece[1] - 1, piece[2] + 1] not in occ_squares:
+                        legal_moves.append(f"{piece[0].upper()}{letters[piece[2]]}{piece[1] - 1}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] - 1, piece[2] + 1])
+                    if [piece[1] - 1, piece[2] + 1] in opp_squares:
+                        legal_moves.append(f"{piece[0].upper()}x{letters[piece[2]]}{piece[1] - 1}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] - 1, piece[2] + 1])
+                if piece[1] - 1 > 0:
+                    if [piece[1] - 1, piece[2]] not in occ_squares:
+                        legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 1]}{piece[1] - 1}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] - 1, piece[2]])
+                    if [piece[1] - 1, piece[2]] in opp_squares:
+                        legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 1]}{piece[1] - 1}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] - 1, piece[2]])
+                if piece[1] - 1 > 0 and piece[2] - 1 > 0:
+                    if [piece[1] - 1, piece[2] - 1] not in occ_squares:
+                        legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 2]}{piece[1] - 1}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] - 1, piece[2] - 1])
+                    if [piece[1] - 1, piece[2] - 1] in opp_squares:
+                        legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 2]}{piece[1] - 1}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] - 1, piece[2] - 1])
+                if piece[2] - 1 > 0:
+                    if [piece[1], piece[2] - 1] not in occ_squares:
+                        legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 2]}{piece[1]}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1], piece[2] - 1])
+                    if [piece[1], piece[2] - 1] in opp_squares:
+                        legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 2]}{piece[1]}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1], piece[2] - 1])
+                if piece[1] + 1 <= 8 and piece[2] - 1 > 0:
+                    if [piece[1] + 1, piece[2] - 1] not in occ_squares:
+                        legal_moves.append(f"{piece[0].upper()}{letters[piece[2] - 2]}{piece[1] + 1}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] + 1, piece[2] - 1])
+                    if [piece[1] + 1, piece[2] - 1] in opp_squares:
+                        legal_moves.append(f"{piece[0].upper()}x{letters[piece[2] - 2]}{piece[1] + 1}")
+                        positions.append([piece[0], piece[1], piece[2], piece[1] + 1, piece[2] - 1])
 
-            # Castling
-            if castle_ks[king_idx][0] == True and castle_ks[king_idx][1] == True:
-                if [piece[1], piece[2] + 1] not in occ_squares:
-                    if [piece[1], piece[2] + 2] not in occ_squares:
-                        for pos in curr_pieces:
-                            if pos[0] == pieces[3]:
-                                if pos[1] == piece[1] and pos[2] == piece[2] + 3:
-                                    legal_moves.append("O-O")
-                                    positions.append([piece[0], piece[1], piece[2], piece[1], piece[2] + 2,
-                                                      pos[0], pos[1], pos[2], pos[1], pos[2] - 2])
-            if castle_qs[king_idx][0] == True and castle_qs[king_idx][1] == True:
-                if [piece[1], piece[2] - 1] not in occ_squares:
-                    if [piece[1], piece[2] - 2] not in occ_squares:
-                        if [piece[1], piece[2] - 3] not in occ_squares:
+                # Castling
+                if castle_ks[king_idx][0] == True and castle_ks[king_idx][1] == True:
+                    if [piece[1], piece[2] + 1] not in occ_squares:
+                        if [piece[1], piece[2] + 2] not in occ_squares:
                             for pos in curr_pieces:
                                 if pos[0] == pieces[3]:
-                                    if pos[1] == piece[1] and pos[2] == piece[2] - 4:
-                                        legal_moves.append("O-O-O")
-                                        positions.append([piece[0], piece[1], piece[2], piece[1], piece[2] - 2,
-                                                          pos[0], pos[1], pos[2], pos[1], pos[2] + 3])
+                                    if pos[1] == piece[1] and pos[2] == piece[2] + 3:
+                                        legal_moves.append("O-O")
+                                        positions.append([piece[0], piece[1], piece[2], piece[1], piece[2] + 2,
+                                                          pos[0], pos[1], pos[2], pos[1], pos[2] - 2])
+                if castle_qs[king_idx][0] == True and castle_qs[king_idx][1] == True:
+                    if [piece[1], piece[2] - 1] not in occ_squares:
+                        if [piece[1], piece[2] - 2] not in occ_squares:
+                            if [piece[1], piece[2] - 3] not in occ_squares:
+                                for pos in curr_pieces:
+                                    if pos[0] == pieces[3]:
+                                        if pos[1] == piece[1] and pos[2] == piece[2] - 4:
+                                            legal_moves.append("O-O-O")
+                                            positions.append([piece[0], piece[1], piece[2], piece[1], piece[2] - 2,
+                                                              pos[0], pos[1], pos[2], pos[1], pos[2] + 3])
 
-    legal_moves = check_for_duplicates(legal_moves, 1)
-    legal_moves = check_for_duplicates(legal_moves, 2)
-    legal_moves = check_for_duplicates(legal_moves, 3)
+        legal_moves = check_for_duplicates(legal_moves, 1)
+        legal_moves = check_for_duplicates(legal_moves, 2)
+        legal_moves = check_for_duplicates(legal_moves, 3)
 
-    idx_to_del = []
-    for piece in curr_pieces:
-        if piece[0] == pieces[5]:
-            checked = check_king_safety([piece[0], piece[1], piece[2], piece[1], piece[2]], opp_pieces, opp_squares, color)
-            if checked[0]:
-                print("Check!")
-                checked_squares = []
-                if checked[1] != "kn":
-                    for i in range(1, size):
-                        if checked[1] == "u" and piece[1] + i <= 8:
-                            rank, file = piece[1] + i, piece[2]
-                        if checked[1] == "ur" and piece[1] + i <= 8 and piece[2] + i <= 8:
-                            rank, file = piece[1] + i, piece[2] + i
-                        if checked[1] == "r" and piece[2] + i <= 8:
-                            rank, file = piece[1], piece[2] + i
-                        if checked[1] == "dr" and piece[1] - i > 0 and piece[2] + i <= 8:
-                            rank, file = piece[1] - i, piece[2] + i
-                        if checked[1] == "d" and piece[1] - i > 0:
-                            rank, file = piece[1] - i, piece[2]
-                        if checked[1] == "dl" and piece[1] - i > 0 and piece[2] - i > 0:
-                            rank, file = piece[1] - i, piece[2] - i
-                        if checked[1] == "l" and piece[2] - i > 0:
-                            rank, file = piece[1], piece[2] - i
-                        if checked[1] == "ul" and piece[1] + i <= 8 and piece[2] - i > 0:
-                            rank, file = piece[1] + i, piece[2] - i
-
-                        if [rank, file] in opp_squares:
-                            if checked[1] == "u" or checked[1] == "r" or checked[1] == "d" or checked[1] == "l":
-                                if (board[rank - 1][file - 1] == opp_pieces[3] or
-                                        board[rank - 1][file - 1] == opp_pieces[4]):
-                                    idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
-                            elif checked[1] == "ur" or checked[1] == "dr" or checked[1] == "dl" or checked[1] == "ul":
-                                if (board[rank - 1][file - 1] == opp_pieces[2] or
-                                        board[rank - 1][file - 1] == opp_pieces[4]):
-                                    idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
-                                elif i == 1 and color == "white":
-                                    if checked[1] == "ur" or checked[1] == "ul":
-                                        if board[rank - 1][file - 1] == opp_pieces[0]:
-                                            idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
-                                elif i == 1 and color == "black":
-                                    if checked[1] == "dr" or checked[1] == "dl":
-                                        if board[rank - 1][file - 1] == opp_pieces[0]:
-                                            idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
-                        else:
-                            checked_squares.append([rank, file])
-                else:
-                    if checked[2] == "ur":
-                        rank, file = piece[1] + 2, piece[2] + 1
-                    if checked[2] == "ul":
-                        rank, file = piece[1] + 2, piece[2] - 1
-                    if checked[2] == "ru":
-                        rank, file = piece[1] + 1, piece[2] + 2
-                    if checked[2] == "rd":
-                        rank, file = piece[1] - 1, piece[2] + 2
-                    if checked[2] == "dr":
-                        rank, file = piece[1] - 2, piece[2] + 1
-                    if checked[2] == "dl":
-                        rank, file = piece[1] - 2, piece[2] - 1
-                    if checked[2] == "ld":
-                        rank, file = piece[1] - 1, piece[2] - 2
-                    if checked[2] == "lu":
-                        rank, file = piece[1] + 1, piece[2] - 2
-
-                    danger_piece = [rank, file]
-                    for idx, legal_move in enumerate(legal_moves):
-                        pos = positions[idx]
-                        if pos[0] == pieces[5]:
-                            if legal_move == "O-O" or legal_move == "O-O-O":
-                                idx_to_del.append(idx)
-                        else:
-                            if pos[3] != danger_piece[0] or pos[4] != danger_piece[1]:
-                                idx_to_del.append(idx)
-
-    for idx, legal_move in enumerate(legal_moves):
-        if list(legal_move)[0] == "K":
-            pos = positions[idx]
-            checked = check_king_safety(pos, opp_pieces, opp_squares, color)
-            if checked[0]:
-                idx_to_del.append(idx)
-
-    counter = 0
-    for index in idx_to_del:
-        del legal_moves[index - counter], positions[index - counter]
-        counter += 1
-
-    if legal_moves:
-        print(f"Legal Moves: {legal_moves}")
-        move = input(f"{color.capitalize()} to move: ")
-        print()
-        if move in legal_moves:
-            for idx, legal_move in enumerate(legal_moves):
-                if move == legal_move:
-                    break
-                idx += 1
-
-            en_passant = [False]
-            move_as_list = list(move)
-            if "=" in move_as_list:
-                board[positions[idx][1] - 1][positions[idx][2] - 1] = "X"
-                board[positions[idx][3] - 1][positions[idx][4] - 1] = positions[idx][5]
-            elif "O" in move_as_list:
-                castle_ks[king_idx][0], castle_qs[king_idx][0] = False, False
-                board[positions[idx][1] - 1][positions[idx][2] - 1] = "X"
-                board[positions[idx][3] - 1][positions[idx][4] - 1] = positions[idx][0]
-                board[positions[idx][6] - 1][positions[idx][7] - 1] = "X"
-                board[positions[idx][8] - 1][positions[idx][9] - 1] = positions[idx][5]
-            else:
-                board[positions[idx][1] - 1][positions[idx][2] - 1] = "X"
-                board[positions[idx][3] - 1][positions[idx][4] - 1] = positions[idx][0]
-                if positions[idx][0] == pieces[0]:
-                    if positions[idx][5] == "ep":
-                        if color == "white":
-                            board[positions[idx][3] - 2][positions[idx][4] - 1] = "X"
-                        else:
-                            board[positions[idx][3]][positions[idx][4] - 1] = "X"
-                    else:
-                        if abs(positions[idx][1] - positions[idx][3]) == 2:
-                            if positions[idx][4] - 1 > 0:
-                                if board[positions[idx][3] - 1][positions[idx][4] - 2] == opp_pieces[0]:
-                                    en_passant = [True, positions[idx][3], positions[idx][4], positions[idx][4] - 1]
-                            if positions[idx][4] + 1 <= 8:
-                                if board[positions[idx][3] - 1][positions[idx][4]] == opp_pieces[0]:
-                                    en_passant = [True, positions[idx][3], positions[idx][4], positions[idx][4] + 1]
-                if "K" in move_as_list:
-                    castle_ks[king_idx][0], castle_qs[king_idx][0] = False, False
-                if "R" in move_as_list:
-                    if positions[idx][2] == 1:
-                        if color == "white" and positions[idx][1] == 1 or color == "black" and positions[idx][1] == 8:
-                            castle_qs[king_idx][1] = False
-                    if positions[idx][2] == 8:
-                        if color == "white" and positions[idx][1] == 1 or color == "black" and positions[idx][1] == 8:
-                            castle_ks[king_idx][1] = False
-
-            if color == "white":
-                color = "black"
-            else:
-                color = "white"
-
-            show_board(board, size, letters, color)
-        else:
-            print("Illegal move!")
-    else:
-        checked = [False, None]
+        idx_to_del = []
         for piece in curr_pieces:
-            if piece == pieces[5]:
-                checked = check_king_safety(["K", piece[1], piece[2], piece[1], piece[2]], opp_pieces, opp_squares, color)
+            if piece[0] == pieces[5]:
+                checked = check_king_safety([piece[0], piece[1], piece[2], piece[1], piece[2]], opp_pieces, opp_squares, color)
+                if checked[0]:
+                    print("Check!")
+                    checked_squares = []
+                    if checked[1] != "kn":
+                        for i in range(1, size):
+                            if checked[1] == "u" and piece[1] + i <= 8:
+                                rank, file = piece[1] + i, piece[2]
+                            if checked[1] == "ur" and piece[1] + i <= 8 and piece[2] + i <= 8:
+                                rank, file = piece[1] + i, piece[2] + i
+                            if checked[1] == "r" and piece[2] + i <= 8:
+                                rank, file = piece[1], piece[2] + i
+                            if checked[1] == "dr" and piece[1] - i > 0 and piece[2] + i <= 8:
+                                rank, file = piece[1] - i, piece[2] + i
+                            if checked[1] == "d" and piece[1] - i > 0:
+                                rank, file = piece[1] - i, piece[2]
+                            if checked[1] == "dl" and piece[1] - i > 0 and piece[2] - i > 0:
+                                rank, file = piece[1] - i, piece[2] - i
+                            if checked[1] == "l" and piece[2] - i > 0:
+                                rank, file = piece[1], piece[2] - i
+                            if checked[1] == "ul" and piece[1] + i <= 8 and piece[2] - i > 0:
+                                rank, file = piece[1] + i, piece[2] - i
 
-        game_is_on = False
-        if checked[0]:
-            print(f"Checkmate! {opp_color.capitalize()} wins!")
+                            if [rank, file] in opp_squares:
+                                if checked[1] == "u" or checked[1] == "r" or checked[1] == "d" or checked[1] == "l":
+                                    if (board[rank - 1][file - 1] == opp_pieces[3] or
+                                            board[rank - 1][file - 1] == opp_pieces[4]):
+                                        idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
+                                elif checked[1] == "ur" or checked[1] == "dr" or checked[1] == "dl" or checked[1] == "ul":
+                                    if (board[rank - 1][file - 1] == opp_pieces[2] or
+                                            board[rank - 1][file - 1] == opp_pieces[4]):
+                                        idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
+                                    elif i == 1 and color == "white":
+                                        if checked[1] == "ur" or checked[1] == "ul":
+                                            if board[rank - 1][file - 1] == opp_pieces[0]:
+                                                idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
+                                    elif i == 1 and color == "black":
+                                        if checked[1] == "dr" or checked[1] == "dl":
+                                            if board[rank - 1][file - 1] == opp_pieces[0]:
+                                                idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
+                            else:
+                                checked_squares.append([rank, file])
+                    else:
+                        if checked[2] == "ur":
+                            rank, file = piece[1] + 2, piece[2] + 1
+                        if checked[2] == "ul":
+                            rank, file = piece[1] + 2, piece[2] - 1
+                        if checked[2] == "ru":
+                            rank, file = piece[1] + 1, piece[2] + 2
+                        if checked[2] == "rd":
+                            rank, file = piece[1] - 1, piece[2] + 2
+                        if checked[2] == "dr":
+                            rank, file = piece[1] - 2, piece[2] + 1
+                        if checked[2] == "dl":
+                            rank, file = piece[1] - 2, piece[2] - 1
+                        if checked[2] == "ld":
+                            rank, file = piece[1] - 1, piece[2] - 2
+                        if checked[2] == "lu":
+                            rank, file = piece[1] + 1, piece[2] - 2
+
+                        danger_piece = [rank, file]
+                        for idx, legal_move in enumerate(legal_moves):
+                            pos = positions[idx]
+                            if pos[0] == pieces[5]:
+                                if legal_move == "O-O" or legal_move == "O-O-O":
+                                    idx_to_del.append(idx)
+                            else:
+                                if pos[3] != danger_piece[0] or pos[4] != danger_piece[1]:
+                                    idx_to_del.append(idx)
+
+        for idx, legal_move in enumerate(legal_moves):
+            if list(legal_move)[0] == "K":
+                pos = positions[idx]
+                checked = check_king_safety(pos, opp_pieces, opp_squares, color)
+                if checked[0]:
+                    idx_to_del.append(idx)
+
+        counter = 0
+        for index in idx_to_del:
+            del legal_moves[index - counter], positions[index - counter]
+            counter += 1
+
+        if legal_moves:
+            print(f"Legal Moves: {legal_moves}")
+            move = input(f"{color.capitalize()} to move: ")
+            print()
+            if move in legal_moves:
+                for idx, legal_move in enumerate(legal_moves):
+                    if move == legal_move:
+                        break
+                    idx += 1
+
+                en_passant = [False]
+                move_as_list = list(move)
+                if "=" in move_as_list:
+                    board[positions[idx][1] - 1][positions[idx][2] - 1] = "X"
+                    board[positions[idx][3] - 1][positions[idx][4] - 1] = positions[idx][5]
+                elif "O" in move_as_list:
+                    castle_ks[king_idx][0], castle_qs[king_idx][0] = False, False
+                    board[positions[idx][1] - 1][positions[idx][2] - 1] = "X"
+                    board[positions[idx][3] - 1][positions[idx][4] - 1] = positions[idx][0]
+                    board[positions[idx][6] - 1][positions[idx][7] - 1] = "X"
+                    board[positions[idx][8] - 1][positions[idx][9] - 1] = positions[idx][5]
+                else:
+                    board[positions[idx][1] - 1][positions[idx][2] - 1] = "X"
+                    board[positions[idx][3] - 1][positions[idx][4] - 1] = positions[idx][0]
+                    if positions[idx][0] == pieces[0]:
+                        if positions[idx][5] == "ep":
+                            if color == "white":
+                                board[positions[idx][3] - 2][positions[idx][4] - 1] = "X"
+                            else:
+                                board[positions[idx][3]][positions[idx][4] - 1] = "X"
+                        else:
+                            if abs(positions[idx][1] - positions[idx][3]) == 2:
+                                if positions[idx][4] - 1 > 0:
+                                    if board[positions[idx][3] - 1][positions[idx][4] - 2] == opp_pieces[0]:
+                                        en_passant = [True, positions[idx][3], positions[idx][4], positions[idx][4] - 1]
+                                if positions[idx][4] + 1 <= 8:
+                                    if board[positions[idx][3] - 1][positions[idx][4]] == opp_pieces[0]:
+                                        en_passant = [True, positions[idx][3], positions[idx][4], positions[idx][4] + 1]
+                    if "K" in move_as_list:
+                        castle_ks[king_idx][0], castle_qs[king_idx][0] = False, False
+                    if "R" in move_as_list:
+                        if positions[idx][2] == 1:
+                            if color == "white" and positions[idx][1] == 1 or color == "black" and positions[idx][1] == 8:
+                                castle_qs[king_idx][1] = False
+                        if positions[idx][2] == 8:
+                            if color == "white" and positions[idx][1] == 1 or color == "black" and positions[idx][1] == 8:
+                                castle_ks[king_idx][1] = False
+
+                if color == "white":
+                    color = "black"
+                else:
+                    color = "white"
+
+                show_board(board, size, letters, color)
+
+                curr_pos = ""
+                for row in range(size):
+                    for col in range(size):
+                        curr_pos += board[row][col]
+                prev_pos.append(curr_pos)
+
+                seen, duplicates, threefold = set(), set(), set()
+                for bd in prev_pos:
+                    if bd in seen:
+                        if bd in duplicates:
+                            threefold.add(bd)
+                        else:
+                            duplicates.add(bd)
+                    else:
+                        seen.add(bd)
+
+                if list(threefold):
+                    print("Threefold Repetition! It's a draw!")
+                    game_is_on = False
+            else:
+                print("Illegal move!")
         else:
-            print(f"Stalemate! It's a draw!")
+            checked = [False, None]
+            for piece in curr_pieces:
+                if piece == pieces[5]:
+                    checked = check_king_safety(["K", piece[1], piece[2], piece[1], piece[2]], opp_pieces, opp_squares, color)
+
+            game_is_on = False
+            if checked[0]:
+                print(f"Checkmate! {opp_color.capitalize()} wins!")
+            else:
+                print("Stalemate! It's a draw!")
