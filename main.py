@@ -226,12 +226,23 @@ def check_king_safety(pos, opp_pieces, opp_squares, color):
     return [False, None]
 
 
-def show_board(board, size, letters, color):
+def show_board(board, size, letters, color, icons, all_pieces):
     if color == "white":
         for row in range(size, 0, -1):
             row_string = f"({row}) "
             for col in range(size):
-                row_string += f"[{board[row - 1][col]}] "
+                if board[row - 1][col] in all_pieces[0]:
+                    for idx, piece in enumerate(all_pieces[0]):
+                        if board[row - 1][col] == piece:
+                            icon_idx = [0, idx]
+                    row_string += f"[{icons[icon_idx[0]][icon_idx[1]]}] "
+                elif board[row - 1][col] in all_pieces[1]:
+                    for idx, piece in enumerate(all_pieces[1]):
+                        if board[row - 1][col] == piece:
+                            icon_idx = [1, idx]
+                    row_string += f"[{icons[icon_idx[0]][icon_idx[1]]}] "
+                else:
+                    row_string += f"[X] "
             print(row_string)
         letter_string = "(+) "
         for letter in letters:
@@ -241,7 +252,18 @@ def show_board(board, size, letters, color):
         for row in range(size):
             row_string = f"({row + 1}) "
             for col in range(size, 0, -1):
-                row_string += f"[{board[row][col - 1]}] "
+                if board[row][col - 1] in all_pieces[0]:
+                    for idx, piece in enumerate(all_pieces[0]):
+                        if board[row][col - 1] == piece:
+                            icon_idx = [0, idx]
+                    row_string += f"[{icons[icon_idx[0]][icon_idx[1]]}] "
+                elif board[row][col - 1] in all_pieces[1]:
+                    for idx, piece in enumerate(all_pieces[1]):
+                        if board[row][col - 1] == piece:
+                            icon_idx = [1, idx]
+                    row_string += f"[{icons[icon_idx[0]][icon_idx[1]]}] "
+                else:
+                    row_string += f"[X] "
             print(row_string)
         letter_string = "(+) "
         for letter in letters[::-1]:
@@ -266,8 +288,11 @@ operators = {
     "-": operator.sub,
 }
 
+all_pieces = [["P", "N", "B", "R", "Q", "K"], ["p", "n", "b", "r", "q", "k"]]
+icons = [["♟", "♞", "♝", "♜", "♛", "♚"], ["♙", "♘", "♗", "♖", "♕", "♔"]]
+
 # Displays the board.
-show_board(board, size, letters, color)
+show_board(board, size, letters, color, icons, all_pieces)
 
 game_is_on = True
 while game_is_on:
@@ -324,7 +349,8 @@ while game_is_on:
                 wht_insufficient = True
 
     blk_insufficient = False
-    if opp_pieces[0] not in opp_material_list and opp_pieces[3] not in opp_material_list and opp_pieces[4] not in opp_material_list:
+    if opp_pieces[0] not in opp_material_list and opp_pieces[3] not in opp_material_list and opp_pieces[
+        4] not in opp_material_list:
         if opp_material_list.count(opp_pieces[2]) < 2 and opp_material_list.count(opp_pieces[1]) == 0:
             blk_insufficient = True
         if opp_material_list.count(opp_pieces[1]) < 3 and opp_material_list.count(opp_pieces[2]) == 0:
@@ -383,16 +409,20 @@ while game_is_on:
                 # Captures
                 if [operators[sign](piece[1], 1), piece[2] + 1] in opp_squares:
                     if color == "white" and piece[1] + 1 == 8 or color == "black" and piece[1] - 1 == 1:
-                        legal_moves.append(f"{letters[piece[2] - 1]}x{letters[piece[2]]}{operators[sign](piece[1], 1)}=Q")
+                        legal_moves.append(
+                            f"{letters[piece[2] - 1]}x{letters[piece[2]]}{operators[sign](piece[1], 1)}=Q")
                         positions.append(
                             [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] + 1, pieces[4]])
-                        legal_moves.append(f"{letters[piece[2] - 1]}x{letters[piece[2]]}{operators[sign](piece[1], 1)}=R")
+                        legal_moves.append(
+                            f"{letters[piece[2] - 1]}x{letters[piece[2]]}{operators[sign](piece[1], 1)}=R")
                         positions.append(
                             [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] + 1, pieces[3]])
-                        legal_moves.append(f"{letters[piece[2] - 1]}x{letters[piece[2]]}{operators[sign](piece[1], 1)}=B")
+                        legal_moves.append(
+                            f"{letters[piece[2] - 1]}x{letters[piece[2]]}{operators[sign](piece[1], 1)}=B")
                         positions.append(
                             [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] + 1, pieces[2]])
-                        legal_moves.append(f"{letters[piece[2] - 1]}x{letters[piece[2]]}{operators[sign](piece[1], 1)}=N")
+                        legal_moves.append(
+                            f"{letters[piece[2] - 1]}x{letters[piece[2]]}{operators[sign](piece[1], 1)}=N")
                         positions.append(
                             [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] + 1, pieces[1]])
                     else:
@@ -417,7 +447,8 @@ while game_is_on:
                         positions.append(
                             [piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] - 1, pieces[1]])
                     else:
-                        legal_moves.append(f"{letters[piece[2] - 1]}x{letters[piece[2] - 2]}{operators[sign](piece[1], 1)}")
+                        legal_moves.append(
+                            f"{letters[piece[2] - 1]}x{letters[piece[2] - 2]}{operators[sign](piece[1], 1)}")
                         positions.append([piece[0], piece[1], piece[2], operators[sign](piece[1], 1), piece[2] - 1, ""])
 
                 # En Passant
@@ -670,7 +701,8 @@ while game_is_on:
         idx_to_del = []
         for piece in curr_pieces:
             if piece[0] == pieces[5]:
-                checked = check_king_safety([piece[0], piece[1], piece[2], piece[1], piece[2]], opp_pieces, opp_squares, color)
+                checked = check_king_safety([piece[0], piece[1], piece[2], piece[1], piece[2]], opp_pieces, opp_squares,
+                                            color)
                 if checked[0]:
                     print("Check!")
                     checked_squares = []
@@ -697,19 +729,24 @@ while game_is_on:
                                 if checked[1] == "u" or checked[1] == "r" or checked[1] == "d" or checked[1] == "l":
                                     if (board[rank - 1][file - 1] == opp_pieces[3] or
                                             board[rank - 1][file - 1] == opp_pieces[4]):
-                                        idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
-                                elif checked[1] == "ur" or checked[1] == "dr" or checked[1] == "dl" or checked[1] == "ul":
+                                        idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del,
+                                                            checked_squares)
+                                elif checked[1] == "ur" or checked[1] == "dr" or checked[1] == "dl" or checked[
+                                    1] == "ul":
                                     if (board[rank - 1][file - 1] == opp_pieces[2] or
                                             board[rank - 1][file - 1] == opp_pieces[4]):
-                                        idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
+                                        idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del,
+                                                            checked_squares)
                                     elif i == 1 and color == "white":
                                         if checked[1] == "ur" or checked[1] == "ul":
                                             if board[rank - 1][file - 1] == opp_pieces[0]:
-                                                idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
+                                                idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del,
+                                                                    checked_squares)
                                     elif i == 1 and color == "black":
                                         if checked[1] == "dr" or checked[1] == "dl":
                                             if board[rank - 1][file - 1] == opp_pieces[0]:
-                                                idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del, checked_squares)
+                                                idx_to_del = checks(rank, file, legal_moves, pieces, idx_to_del,
+                                                                    checked_squares)
                             else:
                                 checked_squares.append([rank, file])
                     else:
@@ -794,10 +831,12 @@ while game_is_on:
                         castle_ks[king_idx][0], castle_qs[king_idx][0] = False, False
                     if "R" in move_as_list:
                         if positions[idx][2] == 1:
-                            if color == "white" and positions[idx][1] == 1 or color == "black" and positions[idx][1] == 8:
+                            if color == "white" and positions[idx][1] == 1 or color == "black" and positions[idx][
+                                1] == 8:
                                 castle_qs[king_idx][1] = False
                         if positions[idx][2] == 8:
-                            if color == "white" and positions[idx][1] == 1 or color == "black" and positions[idx][1] == 8:
+                            if color == "white" and positions[idx][1] == 1 or color == "black" and positions[idx][
+                                1] == 8:
                                 castle_ks[king_idx][1] = False
 
                 if color == "white":
@@ -805,7 +844,7 @@ while game_is_on:
                 else:
                     color = "white"
 
-                show_board(board, size, letters, color)
+                show_board(board, size, letters, color, icons, all_pieces)
 
                 curr_pos = ""
                 for row in range(size):
@@ -832,7 +871,8 @@ while game_is_on:
             checked = [False, None]
             for piece in curr_pieces:
                 if piece == pieces[5]:
-                    checked = check_king_safety(["K", piece[1], piece[2], piece[1], piece[2]], opp_pieces, opp_squares, color)
+                    checked = check_king_safety(["K", piece[1], piece[2], piece[1], piece[2]], opp_pieces, opp_squares,
+                                                color)
 
             game_is_on = False
             if checked[0]:
